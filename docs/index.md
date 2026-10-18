@@ -578,28 +578,22 @@ Repeater 使用了 Markdown 语法进行文本渲染
 
 ### 贡献鸣谢
 
-*由于贡献者不全都拥有 Github 账号*
-*所以这里部分贡献者使用 QQ 号*
+*注：部分贡献者无 Github 账号*
 
 贡献者名单：
 
 - Qeggs:
   - 身份: 开发
   - Github: [Qeggs](https://github.com/qeggs-dev)
-  - QQ: `2269918656`
+- 西瓜修猫
+  - 身份: 开发
+  - Github: [Watermellon Kitten](https://github.com/watermellonkitten)
 - 墨沂:
   - 身份: 剧情修正
-  - QQ: `1984278356`
 - 景建是个屑em:
   - 身份: 测试
-  - QQ: `2324826884`
 - 卡尔芽
   - 身份: 周边制作
-  - QQ: `2874261718`
-- 西瓜修猫
-  - 身份: 信仰牢博传奇
-  - Github: [Watermellon Kitten](https://github.com/watermellonkitten)
-  - QQ: `2030849293`
 
 以及所有使用过 Repeater 的用户
 
@@ -796,6 +790,10 @@ PS: 由于项目对于个人来说过大
 
 {{merge_text("./static-resources-server-docs/README.md")}}
 
+#### Data Server
+
+{{merge_text("./data-server-docs/README.md")}}
+
 #### Repeater Nexus
 
 {{merge_text("./nexus-docs/README.md")}}
@@ -809,6 +807,10 @@ PS: 由于项目对于个人来说过大
 #### Auto Backup
 
 {{merge_text("./auto-backup-docs/README.md")}}
+
+#### Watermark Server
+
+{{merge_text("./watermark-server-docs/README.md")}}
 
 #### Sloves Starter
 
