@@ -47,8 +47,8 @@ Repeater 系统太复杂了，我认为你大概率没有耐心去深度探索�
 
 ## Version
 
-Adapted Repeater v4.10.0.0
-Last Update Time: 2026-10-11 02:33:26
+Adapted Repeater v4.10.4.0
+Last Update Time: 2026-10-18 19:54:08
 
 ---
 
@@ -131,13 +131,15 @@ NoneBot + FastAPI + OpenAI SDK
 最小运行 2 个服务，也就是 Repeater Server + Model INFO Server
 如果你要带上 NoneBot Repeater Client 的话，则还需要配置一个 Render Server 才可以正常使用
 其中：
-- `Repeater Server` (25.0k+ Code) 是核心服务，提供 API 接口，有状态，必须部署
-- `Model INFO Server` (1.2k+ Code) 用于提供模型信息，如模型名称、模型 API Key 等信息，以在多实例中方便集中管理，必须部署
-- `Repeater Render Server` (3.2k+ Code) 用于进行内容渲染，无状态，可选部署，如果你不需要 Markdown 渲染功能的话
-- `NoneBot Repeater Client` (19.5k+ Code) 是 NoneBot 插件，用于将 Repeater API 安全的对接到群聊中，无状态，可选部署
+- `Repeater Server` (28.1k+ Code) 是核心服务，提供 API 接口，有状态，必须部署
+- `Model INFO Server` (1.7k+ Code) 用于提供模型信息，如模型名称、模型 API Key 等信息，以在多实例中方便集中管理，必须部署
+- `Repeater Render Server` (3.9k+ Code) 用于进行内容渲染，无状态，可选部署，如果你不需要 Markdown 渲染功能的话
+- `NoneBot Repeater Client` (29.9k+ Code) 是 NoneBot 插件，用于将 Repeater API 安全的对接到群聊中，无状态，可选部署
 - `Repeater Nexus` (1.1k+ Code) 用于进行数据的跨用户、跨实例分享，无状态，可选部署
 - `Notes Client` (1.7k+ Code) 是一个增值服务，用于自动生成一些内容，这写内容可以当作机器人的日记，可多后端，可选部署
 - `Auto Backup` (0.3k+ Code) 是一个增值服务，用于自动备份用户数据，防止数据丢失，无网络，可选部署
+- `Watermark Server` (0.3k+ Code) 水印服务，无状态，可选部署，用于添加与提取频谱水印
+- `Data Server` (0.3k+ Code) 数据服务，模拟一个目录并提供接口进行读写操作，而不将实际结构落盘（通过 ID 化文件映射）
 - `Static Resources Server` (0.3k+ Code) 静态资源服务器，用于提供静态资源，如图片、CSS、JS、HTML、人设提示词等内容，无状态，可选部署，可用 Repeater Server 内置静态服务替代
 因为分体，各种功能可以直接通过网络去操作程序执行，而不需要插件 Hook
 
@@ -161,6 +163,8 @@ graph LR
     C -->|submit/download| K[Repeater Nexus]
     K --> E
     C -->|Render| L[Repeater Render Server]
+    C -->|Add Watermark| M[Watermark Server]
+    C -->|Workspace| N[Data Server]
 ```
 
 ### 关于 Client 与 Server
@@ -673,6 +677,7 @@ Repeater 使用了 Markdown 语法进行文本渲染
       - commands_table
         - commands
           - alived.md
+          - cards.md
           - chat.md
           - client_config.md
           - control.md
@@ -722,6 +727,8 @@ Repeater 使用了 Markdown 语法进行文本渲染
       - index.md
       - length_score.md
       - requirements.md
+    - README.md
+  - data-server-docs
     - README.md
   - index.md
   - LLM-Attention.md
@@ -1002,6 +1009,11 @@ Repeater 使用了 Markdown 语法进行文本渲染
           - token_count.md
           - url_to_image.md
           - wait_task.md
+          - workspace_delete.md
+          - workspace_info.md
+          - workspace_list.md
+          - workspace_read.md
+          - workspace_write.md
         - index.md
       - version.md
     - README.md
@@ -1150,33 +1162,29 @@ Repeater 使用了 Markdown 语法进行文本渲染
       - yellow.css
   - static-resources-server-docs
     - README.md
+  - watermark-docs
+    - README.md
   - webui-docs
     - README.md
 
 ### 贡献鸣谢
 
-*由于贡献者不全都拥有 Github 账号*
-*所以这里部分贡献者使用 QQ 号*
+*注：部分贡献者无 Github 账号*
 
 贡献者名单：
 
 - Qeggs:
   - 身份: 开发
   - Github: [Qeggs](https://github.com/qeggs-dev)
-  - QQ: `2269918656`
+- 西瓜修猫
+  - 身份: 开发
+  - Github: [Watermellon Kitten](https://github.com/watermellonkitten)
 - 墨沂:
   - 身份: 剧情修正
-  - QQ: `1984278356`
 - 景建是个屑em:
   - 身份: 测试
-  - QQ: `2324826884`
 - 卡尔芽
   - 身份: 周边制作
-  - QQ: `2874261718`
-- 西瓜修猫
-  - 身份: 信仰牢博传奇
-  - Github: [Watermellon Kitten](https://github.com/watermellonkitten)
-  - QQ: `2030849293`
 
 以及所有使用过 Repeater 的用户
 
@@ -10440,6 +10448,14 @@ PS: 配置管理器会递归扫描环境变量`CONFIG_DIR`下的所有json/yaml�
         // 设置为 null 则不限制长度
         "result_max_length_for_logs": 100,
 
+        // Tool Calls 超时时间
+        // 针对单个 Tool 的调用超时时间
+        "timeout": null,
+
+        // Tool Result 保留时间
+        // 在此时时间内，可以通过 get_result 获取结果
+        "tool_result_timeout": 60,
+
         // Tools 自己的配置
         "tools_configs": {
 
@@ -10928,6 +10944,17 @@ PS: 配置管理器会递归扫描环境变量`CONFIG_DIR`下的所有json/yaml�
 
         // 静态资源服务器的超时时间
         "timeout": 10.0
+    },
+
+    // 数据服务配置
+    // 用于访问 Workspace Data Server（虚拟文件读写）
+    "data_server": {
+
+        // 数据服务器的地址，留空时不启用 DataClient
+        "base_url": "",
+
+        // 数据服务器的超时时间
+        "timeout": 60.0
     },
 
     // 系统识别配置
@@ -12618,6 +12645,279 @@ PS: 通常来说，`error` 指的是无执行栈错误，`traceback` 则是有�
 
 [file content end]
 
+[file: "./server-docs/docs/tool_calls/built-in/workspace_delete.md"]
+[file content begin]
+# Workspace Delete
+
+删除 Data Server 虚拟工作区中的文件或空目录。
+
+注册名：`workspace_delete`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 要删除的虚拟文件或目录路径 |
+
+```json
+{
+  "path": "docs/readme.md"
+}
+```
+
+## 返回
+
+删除结果，JSON 对象：
+
+```json
+{
+  "deleted_files": 1,
+  "deleted_dirs": 0
+}
+```
+
+`deleted_files` 是删除的文件数，`deleted_dirs` 是删除的目录数
+（删除文件时为 0，删除空目录时为 1）。
+
+## 错误
+
+以下情况会返回文本：
+
+```text
+Tool workspace_delete error: ...
+```
+
+- 路径不存在（服务器 404）；
+- `path` 为空（客户端直接拒绝；直接调用 API 时服务器对根目录返回 403）；
+- 目标是非空目录（服务器 409）；
+- Data Server 未启动或请求超时。
+
+## 说明
+
+当前工具只暴露 `path`，**没有 `recursive` 参数**，因此只能删除文件或空目录。
+需要递归删除时，要么先逐个删除子项，要么扩展本工具的参数后调用
+`DataClient.delete(path, recursive=True)`。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_delete`。详见
+[Tool Calls 索引](../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace_info.md"]
+[file content begin]
+# Workspace Info
+
+获取 Data Server 虚拟工作区中一个文件的元信息。
+
+注册名：`workspace_info`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径，例如 `docs/readme.md` |
+
+```json
+{
+  "path": "docs/readme.md"
+}
+```
+
+## 返回
+
+文件元信息的 JSON 对象：
+
+```json
+{
+  "size": 12345,
+  "st_mtime": 1792297108.85,
+  "st_mtime_ns": 1792297108853883900,
+  "st_atime": 1792297109.40,
+  "st_atime_ns": 1792297109400950700,
+  "st_mode": "0b1000000110110110"
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `size` | 文件大小，单位字节 |
+| `st_mtime` / `st_mtime_ns` | 最后修改时间（秒 / 纳秒时间戳） |
+| `st_atime` / `st_atime_ns` | 最后访问时间（秒 / 纳秒时间戳） |
+| `st_mode` | 权限位，`os.stat().st_mode` 的二进制字符串 |
+
+## 错误
+
+路径不存在、路径是目录、Data Server 未启动或请求超时等情况，工具会返回文本：
+
+```text
+Tool workspace_info error: ...
+```
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_info`。详见
+[Tool Calls 索引](../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace_list.md"]
+[file content begin]
+# Workspace List
+
+列出 Data Server 虚拟工作区中某个目录的直接子项名称。
+
+注册名：`workspace_list`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟目录路径；根目录传空字符串 `""` |
+
+```json
+{
+  "path": "docs"
+}
+```
+
+根目录：
+
+```json
+{
+  "path": ""
+}
+```
+
+## 返回
+
+子项名称的 JSON 数组，按索引中的顺序返回：
+
+```json
+[
+  "readme.md",
+  "images"
+]
+```
+
+返回值只包含直接子项，不会递归展开。
+
+## 错误
+
+路径不存在、路径是文件、Data Server 未启动或请求超时等情况，工具会返回文本：
+
+```text
+Tool workspace_list error: ...
+```
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_list`。详见
+[Tool Calls 索引](../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace_read.md"]
+[file content begin]
+# Workspace Read
+
+从 Data Server 的虚拟工作区读取文件内容。
+
+注册名：`workspace_read`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径，相对于 Data Server 的 `base_path`，例如 `docs/readme.md` |
+| `base64_encode` | boolean | `false` | 是否把原始字节做 Base64 编码后返回 |
+
+```json
+{
+  "path": "docs/readme.md",
+  "base64_encode": false
+}
+```
+
+## 返回
+
+- `base64_encode = false`：UTF-8 文本内容。
+- `base64_encode = true`：Base64 字符串，适合图片、压缩包等二进制文件。
+
+## 错误
+
+文件不存在、路径是目录、Data Server 未启动或请求超时等情况，工具会返回文本：
+
+```text
+Tool workspace_read error: ...
+```
+
+读取非 UTF-8 的二进制文件时请设置 `base64_encode = true`；否则 UTF-8 解码失败也会走上面的错误路径。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_read`。详见
+[Tool Calls 索引](../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace_write.md"]
+[file content begin]
+# Workspace Write
+
+把文本内容写入 Data Server 的虚拟工作区。目标路径不存在时，服务器会自动创建文件节点和中间目录。
+
+注册名：`workspace_write`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径，例如 `docs/readme.md` |
+| `content` | string | 必填 | 要写入的文本，按 UTF-8 编码后发送 |
+
+```json
+{
+  "path": "docs/readme.md",
+  "content": "hello world"
+}
+```
+
+## 返回
+
+写入的字节数，作为十进制文本返回，例如：
+
+```text
+12
+```
+
+## 错误
+
+父路径是文件、目标路径是目录、Data Server 未启动或请求超时等情况，工具会返回文本：
+
+```text
+Tool workspace_write error: ...
+```
+
+## 说明
+
+- 同名文件会被覆盖，内容以本次写入为准。
+- 只能写文本；二进制内容需要先转成 Base64 再由其他工具处理。
+- 新建节点时服务器会把索引写回 `index.json`，重启服务后仍可读取。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_write`。详见
+[Tool Calls 索引](../index.md)。
+
+[file content end]
+
 [file: "./server-docs/docs/tool_calls/index.md"]
 [file content begin]
 # Tool Calls
@@ -12647,6 +12947,16 @@ PS: 通常来说，`error` 指的是无执行栈错误，`traceback` 则是有�
 19. [List Task](./built-in/list_task.md)
 20. [Bypass](./built-in/bypass.md)
 21. [Wait Task](./built-in/wait_task.md)
+22. [Workspace Read](./built-in/workspace_read.md)
+23. [Workspace Write](./built-in/workspace_write.md)
+24. [Workspace Delete](./built-in/workspace_delete.md)
+25. [Workspace List](./built-in/workspace_list.md)
+26. [Workspace Info](./built-in/workspace_info.md)
+
+> Workspace 系列工具通过 Data Server 访问虚拟工作区。使用前需要：
+> 在 `configs/project_configs/config.json` 里把 `data_server.base_url` 指向运行中的
+> Data Server，并把工具名加入 `tool_calls.registed`；用户侧还要在
+> `allowed_tool_calls`（或 `tool_calls.allowed_by_default`）中允许，模型才能调用。
 [file content end]
 
 [file: "./server-docs/docs/version.md"]
@@ -12791,6 +13101,79 @@ PS: 由于OneBot客户端通常为内网服务，所以默认情况下所有服�
 | `alived`                   | `alv`    | `Alived`                  | `ALIVED`    | 4.9.12.0       | 检查后端是否存活                | (可选) 后端 ID                            | 不填参数时，查询所有后端的存活状态 |
 [file content end]
 
+[file: "./client-docs/docs/commands_table/commands/cards.md"]
+[file content begin]
+### Cards Command
+
+卡牌卡图检索。命令实现在 `repeater/plugins/repeater_main/commands/cards/` 子包，
+`cmd_type` 为 `CARDS`。
+
+> 本命令由 [watermellonkitten](https://github.com/watermellonkitten) 设计，
+> 并使用 DeepSeek Harness 辅助开发。
+
+| Command                    | Abridge  | Full Name     | Type        | Joined Version | Description            | Parameter Description                                   | Remarks |
+| :---                       | :---     | :---          | :---:       | :---           | :---                    | :---                                                    | :---    |
+| `FindCards`                | `FC`     | `FindCards`   | `CARDS`     | 4.10.4.0       | 按名称检索卡牌卡图        | 名称（留空则随机抽一张）                                   | 名称与卡图放在**同一条消息**里发出 |
+| `FindCards -a`             | `FC -a`  | `FindCards`   | `CARDS`     | 4.10.4.0       | 添加一张卡图             | `{"zh": "中文名", "en": "English"}` + 卡图               | `-a` / `-add` / `--add` 等价；卡图可随消息发送，或 60 秒内补发 |
+
+别名：`FindCards` / `FC` / `fc` / `findcards` / `Findcards`。
+群聊触发遵循框架默认 `rule = to_me()`，即需要 @ 机器人。
+
+#### 检索规则
+
+1. **精确**：归一化后与中文名 / 英文名 / card_id / 别名完全相等；
+2. **包含**：归一化后是某个名称的子串。只命中一个名称时在名称前加一行
+   `输入未完全，但找到唯一符合规则`；命中多个名称时只列举名称、**不发图**：
+   ```
+   检测到多个符合条件的卡：
+   · 近卫步兵第 1 团
+   · 近卫步兵第 99 团
+   ```
+3. **模糊**：用 `assist.fuzzy.FuzzyMatch` 的 `WRatio` 取最相近的一个名称，
+   低于阈值返回无结果；命中时加一行 `没有完全匹配，最相近的是：`。
+
+归一化为 NFKC + 去掉全部空白 + casefold，因此全角/半角、空格、大小写差异都不影响命中
+（`霍尔姆第99团` 与 `霍尔姆第 99 团` 等价）。
+
+`card_names.jsonl` 里没有官方英文名的卡，玩家提供的译名作为**别名**参与检索，
+回复中显示的仍是卡面名称（见 `commands/cards/aliases.py`）。
+
+#### 同名处理
+
+同一展示名下的多张卡（基础版 / 老兵版）会一起发出，例如 `步兵第 252 团` 返回 2 张。
+同名达到 `SAME_NAME_LIMIT`（默认 3）张时：
+
+- **群聊**：只提示数量过多、建议转到私聊，不发图；
+- **私聊**：正常发出全部卡图（例如 `惩戒` 的 12 张）。
+
+#### 增卡
+
+```
+/FC -a {"zh": "中文名", "en": "English"}
+/FC -a {"zh": "中文名", "en": "English"} + 卡图
+```
+
+- 中英文至少填一个；中文引号、全角冒号/等号也能识别；
+- 卡图随消息附图，或命令发出后 **60 秒内**补发一张；
+- 一律转成 PNG，按 `custom_N`（最小未占用编号）落盘，名称写入索引；
+- 中文名或英文名任一与已有卡牌冲突 → `已经有同名卡图了，请重新命名`；
+- 没有卡图 → `你似乎需要再发送一张卡图`；
+- 写索引失败会删掉刚存的图并回滚内存，不留孤儿文件。
+
+#### 数据与依赖
+
+数据全部相对于框架的 `STORAGE_BASE_PATH`：
+
+```
+<STORAGE_BASE_PATH>/card_names.jsonl         索引，JSONL，一行一张卡
+<STORAGE_BASE_PATH>/images/<card_id>.png     卡图
+```
+
+转码依赖系统里的 `ffmpeg`（异步子进程，只在增卡时调用；`http(s)` URL 直接作为其输入，
+不预先下载；已经是 PNG 的原样落盘）。找不到 `ffmpeg` 时只影响增卡，检索不受影响。
+
+[file content end]
+
 [file: "./client-docs/docs/commands_table/commands/chat.md"]
 [file content begin]
 ### Chat Command
@@ -12869,6 +13252,9 @@ Client Config 命令的作用域是 用户
 | `similar`                  | `sml`    | `Similar`                 | 4.9.7.0        | 相似度判断                     | 第一行为相似度，比较第二行与第三行，并执行标签 | 当高于阈值时，执行 `similar:` 标签，否则执行 `dissimilar:` 标签 |
 | `textTrigger`              | `tt`     | `TextTrigger`             | 4.9.10.2       | 文本触发器                     | 第一行为正则表达式，后面一行一个命令          | 监控自己的消息输入，当匹配正则表达式时，顺序执行后面的命令，并将 `{message}` 替换为接受到的文本 |
 | `horizontalTree`           | `ht`     | `HorizontalTree`          | 4.9.10.2       | 横向调用树                     | 任务 ID (可选)                              | 输出树结构，当不输入任何参数时，逆向查找根并输出整棵调用树 |
+| `asynchronously`           | `async`  | `Asynchronously`          | 4.10.0.0       | 异步执行                       | 与 `bypass` 相同                            | 与 `bypass` 命令相同，但会返回任务 ID，可以用于其他操作 |
+| `wait`                     | `wt`     | `Wait`                    | 4.10.0.0       | 等待任务结束                   | 任务 ID                                    | 等待任务结束，并透传返回值 |
+| `renderToText`             | `rtt`    | `RenderToText`            | 4.10.1.0       | 获取渲染的文本并输出纯文本       | 格式为：命令 参数                          | 获取渲染的文本并输出纯文本 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/echo.md"]
@@ -13007,6 +13393,7 @@ Client Config 命令的作用域是 用户
 | `filterMessages`           | `fm`     | `FilterMessages`          | `PROTOCOL`  | 4.9.11.0       | 过滤消息                       | 格式：group/user:id message_id:count regex | 从历史消息中筛选关注的消息，当消息数量为负数时则表示向反方向查询，当消息 ID 不填或为 0 时，设为最新消息，此时反向查询将不可用 |
 | `filterMessagesNow`        | `fmn`    | `FilterMessagesNow`       | `PROTOCOL`  | 4.9.11.0       | 过滤当前环境的消息              | 格式：message_id:count regex               | 与上条功能一致，但环境使用当前环境 |
 | `businessCard`             | `bc`     | `BusinessCard`            | `PROTOCOL`  | 4.9.14.0       | 解析 QQ 用户的名片              | (可选) @群成员                             | 解析指定用户的名片，并返回结果 |
+| `listOfSpeakers`           | `los`    | `ListOfSpeakers`          | `PROTOCOL`  | 4.10.1.0       | 获取当天发言排行榜              | (可选) 回溯天数                            | 获取当天发言排行榜，填写回溯天数时返回从现在开始回溯指定天数的消息统计，不填则仅返回本天的统计 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/render.md"]
@@ -13420,6 +13807,7 @@ Client Config 命令的作用域是 用户
 - [SendMsg](./commands/send_msg.md)
 - [Protocol](./commands/protocol.md)
 - [Games](./commands/games.md)
+- [Cards](./commands/cards.md)
 - [Watermark](./commands/watermark.md)
 - [Other](./commands/other.md)
 
@@ -14031,6 +14419,11 @@ PS：该配置文件是专门用于对接ChatTTS的
 [开始了解外部触发器](./external_trigger/external_trigger.md)
 是可以由 HTTP 请求直接触发指定 Handler 的机制
 通过对指定端口的指定路由发送请求，直接对指定 Handler 发送请求
+
+## Requirements
+
+[开始浏览 Requirements 列表](./requirements.md)
+列出项目所需要的依赖
 [file content end]
 
 [file: "./client-docs/docs/length_score.md"]
@@ -14087,6 +14480,7 @@ PS: 此处的长度评分函数并非实际算法，仅为演示使用
 | typing-extensions | 4.16.0| Python Software Foundation License | [PSFL](https://github.com/python/typing_extensions/blob/master/typing_extensions/LICENSE) | *Entire Project* |
 | fastapi    | 0.127.0 | MIT License  | [MIT](https://github.com/fastapi/fastapi/blob/master/LICENSE)          | external_trigger              |
 | uvicorn    | 0.39.0  | BSD License  | [BSD-3-Clause](https://github.com/Kludex/uvicorn/blob/master/LICENSE)  | external_trigger              |
+| rapidfuzz  | 3.14.6  | MIT License  | [MIT](https://github.com/rapidfuzz/RapidFuzz/blob/main/LICENSE)        | *Entire Project*              |
 
 具体依赖的License请查看[LICENSES](./../LICENSES)
 [file content end]
@@ -14914,6 +15308,254 @@ GET /{file_path}
 [MIT License](LICENSE)
 [file content end]
 
+#### Data Server
+
+[file: "./data-server-docs/README.md"]
+[file content begin]
+# Data Server
+
+一个基于 FastAPI 的虚拟文件服务器：把 `base_path` 目录映射成 HTTP API，
+用 `index.json` 维护虚拟目录树，文件内容单独存放在 `files/<uuid>.bin` 中。
+客户端只能访问索引里登记过的路径，不会直接接触真实文件系统。
+
+## 功能特点
+
+- 📁 **安全文件名** — 文件名仅存在于索引中，不会作为文件名落盘
+- 📂 **虚拟目录** — 特殊目录结构不会触发文件系统的特殊行为
+- ✍️ **写入即创建** — 目标不存在时自动创建节点和中间目录
+- 🗑️ **删除** — 支持删除文件、空目录或递归删除整个目录
+- 🔧 **配置管理** — JSON 配置文件，支持多配置选择
+- 🚀 **简单易用** — 一条命令启动，自带 OpenAPI 文档
+
+## 环境要求
+
+- Python `>=3.11,<4.0`
+- [Poetry](https://python-poetry.org/)
+
+## 安装
+
+```bash
+git clone https://github.com/qeggs-dev/data-server.git
+cd data-server
+poetry install
+```
+
+## 快速开始
+
+```bash
+poetry run python file_server.py
+```
+
+直接使用虚拟环境：
+
+```powershell
+./.venv/Scripts/python.exe file_server.py
+```
+
+or
+
+```bash
+.venv/bin/python3 file_server.py
+```
+
+启动后读取当前目录下的 `configs/*.json`：
+
+- 没有 JSON 文件：自动创建 `configs/default.json`（全部默认值）
+- 只有一个 JSON 文件：直接使用
+- 有多个 JSON 文件：打印列表并提示选择序号
+
+## 配置文件
+
+```json
+{
+    "host": "0.0.0.0",
+    "port": 8000,
+    "base_path": "./workspace",
+    "cache_size": 128,
+    "cache_ttl": 60,
+    "logger": {
+        "file_path": "./logs/file-server-log-{time:YYYY-MM-DD_HH-mm-ss.SSS}.log",
+        "level": "DEBUG",
+        "rotation": "1 days",
+        "retention": "7 days",
+        "console_format": "<green>{time:YYYY-MM-DD HH:mm:ss.SSS}</green> | <level>{level: <8}</level> - <level>{message}</level>",
+        "file_format": "{time:YYYY-MM-DD HH:mm:ss.SSS} | {level: <8} - {message}",
+        "compression": "zip"
+    }
+}
+```
+
+以上是内置默认值。`configs/` 是本地运行时目录（已在 `.gitignore` 中忽略），
+首次启动会自动生成 `default.json`，实际部署按需覆盖。
+
+| 字段 | 说明 |
+| --- | --- |
+| `host` | 监听地址，默认 `0.0.0.0` |
+| `port` | 监听端口，默认 `8000` |
+| `base_path` | 虚拟化根目录，相对当前工作目录；`index.json` 与 `files/` 生成在这里，默认 `./workspace` |
+| `cache_size` / `cache_ttl` | **预留字段，当前版本未使用**（暂无缓存实现） |
+| `logger.file_path` | 日志文件路径，支持 loguru 的 `{time:...}` 占位符 |
+| `logger.level` | `TRACE` / `DEBUG` / `INFO` / `SUCCESS` / `WARNING` / `ERROR` / `CRITICAL` |
+| `logger.rotation` / `logger.retention` | 交给 loguru 的轮转与保留策略 |
+| `logger.console_format` / `logger.file_format` | 控制台与文件日志格式 |
+| `logger.compression` | `gz` / `bz2` / `xz` / `lzma` / `tar` / `tar.gz` / `tar.bz2` / `tar.xz` / `zip`，或 `null` 关闭压缩 |
+
+## 数据布局
+
+```
+<base_path>/
+├── index.json          # 虚拟目录树（FileNode / DirNode）
+└── files/
+    └── <uuid>.bin      # 文件内容，按索引中的 UUID 命名
+```
+
+`index.json` 不存在时，首次启动会自动创建空索引；通过 HTTP 写入新路径时，
+服务会自动创建缺失的节点与中间目录，并更新索引。
+
+## API
+
+所有端点都以 `/operations` 为前缀，URL 中的路径是相对于 `base_path`
+的虚拟路径。交互式文档在 `/docs`，OpenAPI 描述在 `/openapi.json`。
+
+### `GET /operations/read/{path}`
+
+读取文件内容。
+
+| 参数 | 位置 | 说明 |
+| --- | --- | --- |
+| `path` | path | 虚拟文件路径，例如 `images/photo.jpg` |
+| `text_encoding` | query | 可选，指定编码后以文本返回，例如 `utf-8` |
+
+| 情况 | 状态码 | 响应 |
+| --- | --- | --- |
+| 普通文件 | 200 | 原始字节，`Content-Type: application/octet-stream` |
+| 指定 `text_encoding` | 200 | 解码后的文本，`Content-Type: text/plain; charset=utf-8` |
+| `text_encoding` 无效或编解码器不存在 | 400 | `{"detail": "Invalid text encoding"}` |
+| 路径不存在 | 404 | `{"detail": "File <path> not found"}` |
+| 路径是目录 | 400 | `{"detail": "<path> is a directory"}` |
+
+### `GET /operations/list/{path}`
+
+列出目录下的直接子项名称，返回 JSON 数组。根目录使用 `/operations/list/`。
+
+| 情况 | 状态码 | 响应 |
+| --- | --- | --- |
+| 目录（含根目录） | 200 | 名称数组，`Content-Type: application/json` |
+| 路径不存在 | 404 | `{"detail": "Directory <path> not found"}` |
+| 路径是文件 | 400 | `{"detail": "<path> is not a directory"}` |
+
+### `GET /operations/info/{path}`
+
+返回文件元信息，`Content-Type: application/json`：
+
+```json
+{
+    "size": 12345,
+    "st_mtime": 1792297108.85,
+    "st_mtime_ns": 1792297108853883900,
+    "st_atime": 1792297109.40,
+    "st_atime_ns": 1792297109400950700,
+    "st_mode": "0b1000000110110110"
+}
+```
+
+| 情况 | 状态码 | 响应 |
+| --- | --- | --- |
+| 普通文件 | 200 | 上面的 JSON |
+| 路径不存在 | 404 | `{"detail": "File <path> not found"}` |
+| 路径是目录 | 400 | `{"detail": "<path> is a directory"}` |
+
+### `POST /operations/write/{path}`
+
+写入文件。请求体为 `multipart/form-data`，文件字段名必须是 `file`。
+
+| 情况 | 状态码 | 响应 |
+| --- | --- | --- |
+| 目标已存在 | 200 | 覆盖写入，返回写入字节数的文本 |
+| 目标不存在 | 200 | 自动创建节点与中间目录并写入，返回字节数文本 |
+| 父路径是文件 | 400 | `{"detail": "<path> is not a directory"}` |
+| 目标是目录 | 400 | `{"detail": "<path> is a directory"}` |
+| 缺少 `file` 字段 | 422 | FastAPI 标准校验错误 |
+
+新建节点时会把索引写回 `index.json`；写入的数据在重启服务后仍可读取。
+
+### `DELETE /operations/delete/{path}`
+
+删除文件或目录。
+
+| 参数 | 位置 | 说明 |
+| --- | --- | --- |
+| `path` | path | 虚拟文件或目录路径 |
+| `recursive` | query | 可选，默认 `false`；目录非空时必须设为 `true` |
+
+| 情况 | 状态码 | 响应 |
+| --- | --- | --- |
+| 删除文件 | 200 | `{"deleted_files": 1, "deleted_dirs": 0}` |
+| 删除空目录 | 200 | `{"deleted_files": 0, "deleted_dirs": 1}` |
+| 非空目录且 `recursive=false` | 409 | `{"detail": "Directory <path> is not empty"}` |
+| 路径不存在 | 404 | `{"detail": "File <path> not found"}` |
+| 删除根目录 | 403 | `{"detail": "Cannot delete the root directory"}` |
+
+删除会同时移除 `index.json` 中的节点和对应的 `files/<uuid>.bin`；
+数据文件已经丢失时仍可删除成功。递归删除返回的数量包含目标目录本身。
+
+### 错误响应
+
+业务错误统一使用 `{"detail": "..."}`；未预期异常由中间件兜底为
+`500 {"detail": "Internal Server Error"}`。
+
+## 使用示例
+
+```bash
+# 读取图片
+curl http://127.0.0.1:8000/operations/read/images/photo.jpg -o photo.jpg
+
+# 以文本读取
+curl "http://127.0.0.1:8000/operations/read/README.md?text_encoding=utf-8"
+
+# 列根目录
+curl http://127.0.0.1:8000/operations/list/
+
+# 查文件信息
+curl http://127.0.0.1:8000/operations/info/images/photo.jpg
+
+# 上传（目标不存在会自动创建）
+curl -X POST -F "file=@photo.jpg" \
+    http://127.0.0.1:8000/operations/write/images/photo.jpg
+
+# 删除文件
+curl -X DELETE http://127.0.0.1:8000/operations/delete/images/photo.jpg
+
+# 递归删除目录
+curl -X DELETE "http://127.0.0.1:8000/operations/delete/images?recursive=true"
+```
+
+## 项目结构
+
+```
+data_server/
+├── app/            # HTTP 端点（read / write / delete / list / info）
+├── configs/        # pydantic 配置模型
+├── file_manager/   # 虚拟索引与文件存储
+├── lifespan/       # 启动/退出钩子与 post-init
+├── logger_init/    # loguru 与标准库 logging 接线
+└── server/         # ResourceServer、异常处理、uvicorn 启动
+configs/            # 运行时配置（首次启动生成，不入库）
+file_server.py      # 入口脚本
+```
+
+## 安全说明
+
+- 路径通过索引查找，`..` 之类的路径段只是普通键名，不会逃出 `base_path`。
+- 服务本身**不带鉴权**。`Configs` 的内置默认监听 `0.0.0.0`；实际部署建议
+  改为只监听 `127.0.0.1`，或在前面加反向代理并配置访问控制。
+
+## 许可证
+
+[MIT License](LICENSE)
+
+[file content end]
+
 #### Repeater Nexus
 
 [file: "./nexus-docs/README.md"]
@@ -15557,6 +16199,10 @@ auto-backup/
 
 [MIT License](./LICENSE)
 [file content end]
+
+#### Watermark Server
+
+
 
 #### Sloves Starter
 
