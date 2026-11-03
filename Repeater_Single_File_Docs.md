@@ -47,8 +47,8 @@ Repeater 系统太复杂了，我认为你大概率没有耐心去深度探索�
 
 ## Version
 
-Adapted Repeater v4.10.4.0
-Last Update Time: 2026-10-18 19:54:08
+Adapted Repeater v4.10.12.0
+Last Update Time: 2026-11-03 16:13:27
 
 ---
 
@@ -704,6 +704,7 @@ Repeater 使用了 Markdown 语法进行文本渲染
               - config.md
               - context.md
               - mixed.md
+              - program.md
               - prompt.md
             - data
               - config.md
@@ -851,6 +852,13 @@ Repeater 使用了 Markdown 语法进行文本渲染
           - index.md
           - upload.md
           - upload_env.md
+        - perf_monitor_api
+          - cpu.md
+          - disk.md
+          - index.md
+          - memory.md
+          - network.md
+          - system.md
         - ping_provider_api
           - ping_provider.md
         - render_api.md
@@ -943,6 +951,30 @@ Repeater 使用了 Markdown 语法进行文本渲染
           - encode.md
           - index.md
         - web.md
+        - workspace_api
+          - append.md
+          - copy.md
+          - copy_range.md
+          - delete.md
+          - du.md
+          - edit.md
+          - exists.md
+          - get_file.md
+          - get_info.md
+          - get_text.md
+          - glob.md
+          - hash.md
+          - index.md
+          - is_dir.md
+          - is_file.md
+          - list_dir.md
+          - mkdir.md
+          - move.md
+          - rematch.md
+          - touch.md
+          - tree.md
+          - truncate.md
+          - write_file.md
       - configs
         - blacklist.md
         - main.md
@@ -991,29 +1023,94 @@ Repeater 使用了 Markdown 语法进行文本渲染
           - asteval.md
           - bypass.md
           - call_model.md
-          - delete_horizontal_context.md
+          - deepseek
+            - deepseek_fetch.md
+            - deepseek_search.md
           - demo.md
-          - dispatch_ask_questions.md
-          - dispatch_trigger.md
+          - dispatch_trigger
+            - dispatch_ask_questions.md
+            - dispatch_trigger.md
+            - get_dispatch_bots.md
           - generate_image.md
-          - get_dispatch_bots.md
-          - get_horizontal_ids.md
           - get_models.md
-          - horizontal_access.md
+          - horizontal_access
+            - delete_horizontal_context.md
+            - get_horizontal_ids.md
+            - horizontal_access.md
           - http_requests.md
           - list_task.md
           - metaso.md
+          - realspace
+            - realspace_append.md
+            - realspace_copy.md
+            - realspace_copy_range.md
+            - realspace_delete.md
+            - realspace_du.md
+            - realspace_edit.md
+            - realspace_edit_text.md
+            - realspace_edit_text_by_char.md
+            - realspace_edit_text_by_line.md
+            - realspace_edit_text_regex.md
+            - realspace_exists.md
+            - realspace_get_url.md
+            - realspace_get_writelist.md
+            - realspace_glob.md
+            - realspace_hash.md
+            - realspace_info.md
+            - realspace_is_dir.md
+            - realspace_is_file.md
+            - realspace_list.md
+            - realspace_mkdir.md
+            - realspace_move.md
+            - realspace_read.md
+            - realspace_read_text.md
+            - realspace_rematch.md
+            - realspace_touch.md
+            - realspace_tree.md
+            - realspace_truncate.md
+            - realspace_write.md
           - set_prompt.md
           - starlark.md
           - system_info.md
           - token_count.md
           - url_to_image.md
+          - variables
+            - dump_variable.md
+            - get_variable.md
+            - load_variable.md
+            - remove_variable.md
+            - set_variable.md
+            - variable_exists.md
+            - variable_list.md
           - wait_task.md
-          - workspace_delete.md
-          - workspace_info.md
-          - workspace_list.md
-          - workspace_read.md
-          - workspace_write.md
+          - workspace
+            - workspace_append.md
+            - workspace_copy.md
+            - workspace_copy_range.md
+            - workspace_delete.md
+            - workspace_du.md
+            - workspace_edit.md
+            - workspace_edit_text.md
+            - workspace_edit_text_by_char.md
+            - workspace_edit_text_by_line.md
+            - workspace_edit_text_regex.md
+            - workspace_exists.md
+            - workspace_get_url.md
+            - workspace_glob.md
+            - workspace_hash.md
+            - workspace_info.md
+            - workspace_is_dir.md
+            - workspace_is_file.md
+            - workspace_list.md
+            - workspace_mkdir.md
+            - workspace_move.md
+            - workspace_read.md
+            - workspace_read_text.md
+            - workspace_rematch.md
+            - workspace_touch.md
+            - workspace_tree.md
+            - workspace_truncate.md
+            - workspace_write.md
         - index.md
       - version.md
     - README.md
@@ -1162,7 +1259,7 @@ Repeater 使用了 Markdown 语法进行文本渲染
       - yellow.css
   - static-resources-server-docs
     - README.md
-  - watermark-docs
+  - watermark-server-docs
     - README.md
   - webui-docs
     - README.md
@@ -7181,7 +7278,7 @@ Repeater 的功能拓展主要靠编写对应领域的 Client
   - [Raise Warning API](./raise_warning/raise_warning.md)
 
 # 获取配置信息 API
-  - [Get Config API](./get_config/get_config.md)
+  - [Get Config API](./get_configs/get_configs.md)
 [file content end]
 
 [file: "./server-docs/docs/api_table/admin_api/debug/raise_error/raise_error.md"]
@@ -7566,6 +7663,7 @@ $$H(s) = -\sum_{i=1}^{k} p_i \log_2 p_i$$
     - **Content:**
       - `message` (str | null): 用户发送的消息，允许为空，但这时模型的行为可能是未定义的
       - `task_id` (str | null): 任务 ID，如果客户端需要管理任务，可以由客户端生成，否则服务端自行生成
+      - `context_branch_id` (str | null): 上下文分支 ID，如果客户端需要指定上下文分支，可以由客户端生成，否则服务端自行生成，不同上下文分支之间是独立且可并行的
       - `suffix` (str | null): 消息后缀，需要保证 `fim_mode` = `true` 才可使用，允许为空
       - `echo` (bool): 是否回显用户消息，默认为 True，需要 `fim_mode` = `true` 才可使用
       - `fim_mode` (bool): 是否使用 FIM 模式，默认为 False
@@ -7612,14 +7710,14 @@ $$H(s) = -\sum_{i=1}^{k} p_i \log_2 p_i$$
           - `context_list` (list[ContentUnit]): 上下文列表，包含所有新生成的上下文内容
         - `user_raw_input` (str): 用户发送的原始消息
         - `user_input` (str | list[ContentBlock]): 用户发送的消息经过格式化后处理后的内容，使用[OpenAI Chat Completion User Message Content](https://platform.openai.com/docs/api-reference/chat/create#chat_create-messages-user_message-content)格式
-        - `model_group` (str): 模型组，由[API_Info文件](../configs/api_info.md)决定
+        - `model_group` (str): 模型组，由 `API_Info` 文件决定
         - `model_name` (str): 模型名称，通常是该模型的可读名称
         - `model_uid` (str): 模型唯一标识，用于锁定当前请求使用的模型
         - `create_time` (int): 提交请求到API时API厂商报告的请求创建时间戳
         - `id` (str): 请求ID，通常是一个随机的字符串，由API厂商生成，通常可以被作为唯一标识使用
         - `finish_reason_code` (str): 模型结束生成的原因，由API厂商提供
         - `finish_reason_cause` (str): 模型结束生成的原因，该字段为可读版本，由程序自动生成
-        - `request_log` (RequestLogObject): [Request Log Object](./../request_log/request_log_object.md)
+        - `request_log` (RequestLogObject): [Request Log Object](../../request_log/request_log_object.md)
         - `request_statistics` (str): 请求统计信息，由程序自动生成
         - `status` (int): 状态码，这里和http状态码一致，只是为了报告而写，通常应该优先选择检查 http 报告的状态码而不是这个字段
       - `JSON STREAM`:
@@ -7658,6 +7756,7 @@ $$H(s) = -\sum_{i=1}^{k} p_i \log_2 p_i$$
 这保证了用户在频繁发起请求时数据的线性处理
 `user_id` 不同时RUL不会阻碍它们并行处理
 当 `save_context` 为 `false` 时，RUL 不会生效
+*相同 `user_id` 但不同上下文分支的请求也会让 RUL 失效*
 
 在请求时，Repeater 并不会立刻保存当前用户的输入
 而是先放在内存中，并在生成完全结束后与生成的部分一起保存
@@ -7670,7 +7769,7 @@ $$H(s) = -\sum_{i=1}^{k} p_i \log_2 p_i$$
 它只是在占位
 
 你可以在 `message` 中编写模板
-参考 [模板展开器](./../template_engine/main.md)
+参考 [模板展开器](../../../template_engine/main.md)
 同时模型返回的数据也会被模板展开器处理并保存下来
 (仅限非流式输出，流式输出时客户端无法收到展开的数据
 但是它们仍然会在保存时展开一次，以确保数据正确)
@@ -8028,6 +8127,9 @@ Repeater 提供了许多接口，
 ## Watermark API
   - [Watermark API](./watermark_api/index.md)
 
+## Workspace API
+  - [Workspace API](./workspace_api/index.md)
+
 ## Web API
   - [Web API](./web.md)
   - [Docs API](./docs_api.md)
@@ -8039,11 +8141,11 @@ Repeater 提供了许多接口，
   - [Model API](./model_api/index.md)
 
 ## Server Info API
-  - [License API](./license_api.md)
+  - [License API](./license_api/index.md)
   - [Version API](./version_api.md)
 
 ## Status API
-  - [Status API](./status_api.md)
+  - [Status API](./status_api/core_task_status.md)
 
 ## Alived API
   - [Alived API](./alived_api/alived.md)
@@ -8054,6 +8156,10 @@ Repeater 提供了许多接口，
 
 ## Ping Provider API
   - [Ping Provider API](./ping_provider_api/ping_provider.md)
+
+## Perf Monitor API
+
+  - [Perf Monitor API](./perf_monitor_api/index.md)
 [file content end]
 
 [file: "./server-docs/docs/api_table/license_api/get_requirement_license.md"]
@@ -8321,6 +8427,229 @@ Repeater 提供了如下对接 Nexus 的接口：
 同时上传当前用户的三个数据类型
 [file content end]
 
+[file: "./server-docs/docs/api_table/perf_monitor_api/cpu.md"]
+[file content begin]
+# Monitor CPU Usage API
+
+获取当前 CPU 使用率。
+
+- **`/perf_monitor/cpu`**
+  - **Method:** `GET`
+  - **Query Parameters:**
+    - `interval` (optional): 查询的时间间隔，单位为秒，默认为 1 秒。
+    - `percpu` (optional): 是否返回每个核心的使用率，默认为 `false`。
+  - **Response:**
+    - `cores` (int | null): 当前 CPU 的物理核心数。
+    - `logical_cores` (int | null): 当前 CPU 的逻辑核心数。
+    - `percent` (float | list[float]): 当前 CPU 的使用率，如果 `percpu` 为 `true`，则返回每个核心的使用率列表，否则返回一个浮点数表示总的使用率。
+[file content end]
+
+[file: "./server-docs/docs/api_table/perf_monitor_api/disk.md"]
+[file content begin]
+# Monitor Disk Usage API
+
+获取当前 Disk 使用率。
+
+- **`/perf_monitor/disk`**
+  - **Method:** `GET`
+  - **Query Parameters:**
+    - `all_partitions` (optional): 是否获取所有分区信息，默认为 `false`。
+  - **Response:**
+    - `partitions` 当前磁盘使用情况列表。
+      - *\*For each partition*
+        - `device`: 设备名称
+        - `mountpoint`: 挂载点
+        - `fstype`: 文件系统类型
+        - `opts`: 挂载选项
+        - `usage`: 使用率，单位为百分比
+          - `total`: 总大小
+          - `used`: 已使用大小
+          - `free`: 可用大小
+          - `percent`: 使用率
+[file content end]
+
+[file: "./server-docs/docs/api_table/perf_monitor_api/index.md"]
+[file content begin]
+# Perf Monitor API
+
+性能监控与系统信息 API
+
+- [CPU](./cpu.md)
+- [内存](./memory.md)
+- [磁盘](./disk.md)
+- [网络](./network.md)
+- [系统信息](./system.md)
+[file content end]
+
+[file: "./server-docs/docs/api_table/perf_monitor_api/memory.md"]
+[file content begin]
+# Monitor Memory Usage API
+
+获取当前 Memory 使用率。
+
+- **`/perf_monitor/memory`**
+  - **Method:** `GET`
+  - **Response:**
+    - `virtual_memory`: 当前虚拟内存使用率。
+      - `total_size`: 总大小。
+      - `available_size`: 可用大小。
+      - `used_size`: 已使用大小。
+      - `percent`: 使用率。
+    - `swap_memory`: 当前交换内存使用率。
+      - `total_size`: 总大小。
+      - `free_size`: 可用大小。
+      - `used_size`: 已使用大小。
+      - `percent`: 使用率。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/perf_monitor_api/network.md"]
+[file content begin]
+# Monitor Network Usage API
+
+获取当前 Network 使用率。
+
+- **`/perf_monitor/network`**
+  - **Method:** `GET`
+  - **Response:**
+    - `net_io_counters`: 网络 IO 计数器。
+      - *\*网卡名称*
+        - `bytes_sent`: 发送的字节数。
+        - `bytes_recv`: 接收的字节数。
+        - `packets_sent`: 发送的包数。
+        - `packets_recv`: 接收的包数。
+        - `errin`: 接收错误数。
+        - `errout`: 发送错误数。
+        - `dropin`: 接收丢弃的包数。
+        - `dropout`: 发送丢弃的包数。
+    - `net_connections`: 当前网络连接列表。
+      - *\*PID(可能为空)*
+        - `fd`: 文件描述符。
+        - `pid`: 进程 ID。
+        - `status`: 连接状态。
+[file content end]
+
+[file: "./server-docs/docs/api_table/perf_monitor_api/system.md"]
+[file content begin]
+# Monitor System Info API
+
+获取当前系统与运行时信息。
+
+- **`/perf_monitor/system`**
+  - **Method:** `GET`
+  - **Response:**
+    - `name` (str): 主程序名称 (默认为 `Repeater AI System`)
+    - `version` (str): 主程序版本 (格式为 `x.x.x.x`)
+    - `author` (str): 主程序作者
+    - `license` (str): 主程序许可证
+    - `copyright` (str): 主程序版权
+    - `github` (list[str]): Repeater 所有 Github 仓库地址
+    - `system_identificationConfig` (dict): 系统标识配置
+      - `system_name` (str): 系统名称
+      - `system_ua` (str): 默认情况下，系统使用的 UA 标识
+      - `crawler_name` (str): 当使用 http_requests 工具时，系统使用的爬虫名称
+    - `platform` (dict): 系统平台信息
+      - `os` (str): 操作系统名称 (`os.name`)
+      - `system` (str): 系统类型 (`sys.platform`)
+      - `platform` (str): 平台类型 (`sysconfig.get_platform()`)
+      - `name` (str): 系统名称 (`platform.system()`)
+      - `release` (str): 系统发行版 (`platform.release()`)
+      - `version` (str): 系统版本 (`platform.version()`)
+      - `architecture` (str): 系统架构 (`platform.machine()`)
+      - `processor` (str): 系统处理器 (`platform.processor()`)
+    - `interpreter` (dict): 解释器信息
+      - `version` (str): 解释器版本 (`sys.version`)
+      - `version_info` (list[int]): 解释器版本信息 (`sys.version_info`)
+        - `major` (int): 主版本号
+        - `minor` (int): 次版本号
+        - `micro` (int): 微版本号
+        - `releaselevel` (str): 发布级别
+        - `serial` (int): 序列号
+      - `hexversion` (int): 解释器版本十六进制表示 (`sys.hexversion`)
+      - `api_version` (str): 解释器 API 版本 (`sys.api_version`)
+      - `executable` (str): 解释器可执行文件路径 (`sys.executable`)
+      - `prefix` (str): 解释器安装目录 (`sys.prefix`)
+      - `base_prefix` (str): 解释器基础安装目录 (`sys.base_prefix`)
+      - `exec_prefix` (str): 解释器可执行文件目录 (`sys.exec_prefix`)
+      - `base_exec_prefix` (str): 解释器基础可执行文件目录 (`sys.base_exec_prefix`)
+      - `byteorder` (str): 字节序 (`sys.byteorder`)
+      - `copyright` (str): 版权信息 (`sys.copyright`)
+      - `path` (list[str]): 系统路径 (`sys.path`)
+      - `flags` (dict): 解释器标志 (`sys.flags`)
+        - `debug` (int): 是否为调试模式 (`sys.flags.debug`)
+        - `dev_mode` (int): 是否为开发模式 (`sys.flags.dev_mode`)
+        - `bytes_warning` (int): 是否显示字节警告 (`sys.flags.bytes_warning`)
+        - `division_warning` (int): 是否显示除法警告 (`sys.flags.division_warning`)
+        - `hash_randomization` (int): 是否随机化哈希 (`sys.flags.hash_randomization`)
+        - `ignore_environment` (int): 是否忽略环境变量 (`sys.flags.ignore_environment`)
+        - `inspect` (int): 是否启动调试器 (`sys.flags.inspect`)
+        - `int_max_str_digits` (int): 最大整数字符串长度 (`sys.flags.int_max_str_digits`)
+        - `interactive` (int): 是否为交互模式 (`sys.flags.interactive`)
+        - `isolated` (int): 是否为隔离模式 (`sys.flags.isolated`)
+        - `no_site` (int): 是否禁用 `site` 模块 (`sys.flags.no_site`)
+        - `no_user_site` (int): 是否禁用用户 `site` 目录 (`sys.flags.no_user_site`)
+        - `optimize` (int): 是否优化代码 (`sys.flags.optimize`)
+        - `quiet` (int): 是否静默启动 (`sys.flags.quiet`)
+        - `safe_path` (bool): 是否安全路径 (`sys.flags.safe_path`)
+        - `utf8_mode` (int): 是否启用 UTF-8 模式 (`sys.flags.utf8_mode`)
+        - `verbose` (int): 是否显示详细错误信息 (`sys.flags.verbose`)
+        - `warn_default_encoding` (int): 是否警告默认编码 (`sys.flags.warn_default_encoding`)
+      - `int_info` (dict): 整数信息 (`sys.int_info`)
+        - `bits_per_digit` (int): 每个数字的位数 (`sys.int_info.bits_per_digit`)
+        - `sizeof_digit` (int): 每个数字的大小 (`sys.int_info.sizeof_digit`)
+        - `default_max_str_digits` (int): 默认最大字符串长度 (`sys.int_info.default_max_str_digits`)
+        - `str_digits_check_threshold` (int): 字符串长度检查阈值 (`sys.int_info.str_digits_check_threshold`)
+      - `float_info` (dict): 浮点数信息 (`sys.float_info`)
+        - `max` (float): 最大浮点数 (`sys.float_info.max`)
+        - `max_exp` (int): 最大指数 (`sys.float_info.max_exp`)
+        - `max_10_exp` (int): 最大10的指数 (`sys.float_info.max_10_exp`)
+        - `min` (float): 最小浮点数 (`sys.float_info.min`)
+        - `min_exp` (int): 最小指数 (`sys.float_info.min_exp`)
+        - `min_10_exp` (int): 最小10的指数 (`sys.float_info.min_10_exp`)
+        - `dig` (int): 有效数字 (`sys.float_info.dig`)
+        - `mant_dig` (int): 尾数位数 (`sys.float_info.mant_dig`)
+        - `epsilon` (float): 最小非零差值 (`sys.float_info.epsilon`)
+        - `radix` (int): 基数 (`sys.float_info.radix`)
+        - `rounds` (int): 舍入方式 (`sys.float_info.rounds`)
+      - `hash_info` (dict): 哈希信息 (`sys.hash_info`)
+        - `width` (int): 哈希宽度 (`sys.hash_info.width`)
+        - `modulus` (int): 哈希模数 (`sys.hash_info.modulus`)
+        - `inf` (int): 无穷大哈希值 (`sys.hash_info.inf`)
+        - `nan` (int): NaN 哈希值 (`sys.hash_info.nan`)
+        - `imag` (int): 虚数哈希值 (`sys.hash_info.imag`)
+        - `algorithm` (int): 哈希算法 (`sys.hash_info.algorithm`)
+        - `hash_bits` (int): 哈希位数 (`sys.hash_info.hash_bits`)
+        - `seed_bits` (int): 哈希种子位数 (`sys.hash_info.seed_bits`)
+      - `pid` (int): 进程ID (`os.getpid()`)
+      - `ppid` (int): 父进程ID (`os.getppid()`)
+      - `cwd` (str): 当前工作目录 (`os.getcwd()`)
+      - `user` (str): 用户名 (`getpass.getuser()`)
+      - `net_connections` (list[dict]): 网络连接信息 (`psutil.Process.net_connections()`)
+        - *\*For each connection*
+          - `fd` (int): 文件描述符
+          - `pid` (int): 进程ID
+          - `family` (str): 地址族
+          - `laddr_ip` (str): 本地IP地址
+          - `laddr_port` (int): 本地端口
+          - `raddr_ip` (str): 远程IP地址
+          - `raddr_port` (int): 远程端口
+          - `type` (str): 连接类型
+          - `status` (str): 连接状态
+      - `getrecursionlimit` (int): 最大递归深度 (`sys.getrecursionlimit()`)
+      - `maxsize` (int): 最大内存大小 (`sys.maxsize`)
+      - `fsencoding` (str): 文件系统编码 (`sys.getfilesystemencoding()`)
+      - `architecture` (list[str]): 架构 (`platform.architecture()`)
+        - `0` (str): bits
+        - `1` (str): linkage
+      - `implementation` (str): 实现类型 (`platform.python_implementation()`)
+      - `version` (str): Python版本 (`platform.python_version()`)
+      - `compiler` (str): 编译器 (`platform.python_compiler()`)
+      - `build` (str): 构建信息 (`platform.python_build()`)
+      - `branch` (str): 分支 (`platform.python_branch()`)
+      - `revision` (str): 提交 (`platform.python_revision()`)
+
+[file content end]
+
 [file: "./server-docs/docs/api_table/ping_provider_api/ping_provider.md"]
 [file content begin]
 # Ping Provider API
@@ -8447,9 +8776,9 @@ Repeater 提供了如下对接 Nexus 的接口：
 ## Request Log API
 
 用于获取[Request Log Object](./request_log_object.md)
-分为[流式](./apis/stream.md)与[非流式](./apis/non_stream.md)两种方式。
+分为[流式](./apis/stream.md)与[非流式](./apis/non_steram.md)两种方式。
 其中，[流式接口](./apis/stream.md)会每读取一条就返回一条，返回格式是JSONL，
-而[非流式接口](./apis/non_stream.md)则会先将所有日志读取进缓冲区后再用JSON格式返回。
+而[非流式接口](./apis/non_steram.md)则会先将所有日志读取进缓冲区后再用JSON格式返回。
 [file content end]
 
 [file: "./server-docs/docs/api_table/request_log/request_log_object.md"]
@@ -8814,7 +9143,7 @@ Repeater 提供了如下对接 Nexus 的接口：
     - **Content:**
       - *\*Config 内容*
 
-这相当于[Set Config API](./set_key.md)中的
+这相当于[Set Config API](../set/set_key.md)中的
 `value`参数为`null`或`type`设为`"null"`的情况
 [file content end]
 
@@ -8828,6 +9157,8 @@ Repeater 提供了如下对接 Nexus 的接口：
 - **`/userdata/config/get/{user_id:str}.json`**
   - **Requset**
     - **method:** `GET`
+    - **Query:**
+      - `branch_id` (str): 分支ID，如果为空则使用活动分支
   - **Response**
     - **type:** `Text`
     - **Content:**
@@ -9079,6 +9410,8 @@ Repeater 提供了如下对接 Nexus 的接口：
 - **`/userdata/context/structure_check/role/{user_id:str}`**
   - **Requset**
     - **method:** `GET`
+    - **Query:**
+      - `branch_id` (str): 分支ID，如果为空则使用活动分支
   - **Response**
     - **type:** `JSON`
     - **Response Body:**
@@ -9115,6 +9448,8 @@ Repeater 提供了如下对接 Nexus 的接口：
 - **`/userdata/context/get/{user_id:str}.json`**
   - **Requset**
     - **method:** `GET`
+    - **Query:**
+      - `branch_id` (str): 分支ID，如果为空则使用活动分支
   - **Response**
     - **type:** `JSON列表`
     - **Content:**
@@ -9134,6 +9469,8 @@ Repeater 提供了如下对接 Nexus 的接口：
 - **`/userdata/context/length/{user_id:str}`**
   - **Requset**
     - **method:** `GET`
+    - **Query:**
+      - `branch_id` (str): 分支ID，如果为空则使用活动分支
   - **Response**
     - **type:** `JSON`
     - **Content:**
@@ -9152,6 +9489,8 @@ Repeater 提供了如下对接 Nexus 的接口：
 - **`/userdata/context/get_pairs/{user_id:str}.json`**
   - **Requset**
     - **method:** `GET`
+    - **Query:**
+      - `branch_id` (str): 分支ID，如果为空则使用活动分支
   - **Response**
     - **type:** `JSON列表`
     - **Content:**
@@ -9171,6 +9510,8 @@ Repeater 提供了如下对接 Nexus 的接口：
 - **`/userdata/context/part_of/{user_id}-{begin}-{end}.json`**
   - **Requset**
     - **method:** `GET`
+    - **Query:**
+      - `branch_id` (str): 分支ID，如果为空则使用活动分支
   - **Response**
     - **type:** `JSON列表`
     - **Content:**
@@ -9582,6 +9923,8 @@ Repeater 提供了如下对接 Nexus 的接口：
 - **`/userdata/prompt/get/{user_id:str}.md`**
   - **Requset**
     - **method:** `GET`
+    - **Query:**
+      - `branch_id` (str): 分支ID，如果为空则使用活动分支
   - **Response**
     - **type:** `Text`
     - **Content:**
@@ -9601,6 +9944,8 @@ Repeater 提供了如下对接 Nexus 的接口：
 - **`/userdata/prompt/render/{user_id:str}.md`**
   - **Requset**
     - **method:** `GET`
+    - **Query:**
+      - `branch_id` (str): 分支ID，如果为空则使用活动分支
   - **Response**
     - **type:** `Text`
     - **Content:**
@@ -9871,6 +10216,873 @@ Config 是一个 JSON 字典
   - **Response**
     - **type:** `Web页面` | `JSON`
       - `error` (str): 错误信息
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/append.md"]
+[file content begin]
+# Workspace Append API
+
+向工作区文件追加原始字节；文件不存在时自动创建，并补齐中间目录。
+
+- **`/workspace/append/{path:path}`**
+  - **Request**
+    - **method:** `POST`
+    - **type:** `application/octet-stream`
+    - **path:**
+      - `path` (str): 目标文件虚拟路径
+    - **body:** 要追加的原始字节
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** 追加后的文件大小（整数）
+  - **Errors**
+    - `400`: `path` 为空
+    - `400`: 目标是目录
+    - `400`: 父路径是文件
+    - `500`: Data Server 无法连接
+
+```bash
+printf 'tail' | curl --data-binary @- \
+  -H "Content-Type: application/octet-stream" \
+  http://127.0.0.1:8000/workspace/append/docs/a.bin
+```
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/copy.md"]
+[file content begin]
+# Workspace Copy API
+
+复制文件或目录；目录会被递归克隆，每个文件都分配新的文件 ID 并复制一份 payload，源保持不变。
+
+- **`/workspace/copy/{path:path}`**
+  - **Request**
+    - **method:** `POST`
+    - **type:** `JSON`
+    - **path:**
+      - `path` (str): 源虚拟路径，例如 `docs`
+    - **body:**
+      - `destination` (str): 目标虚拟路径，需要写出新名称，例如 `backup/docs`
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `CopyResult`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `source` | str | 规范化后的源路径 |
+| `destination` | str | 规范化后的目标路径 |
+| `copied_files` | int | 复制出的文件数 |
+| `copied_dirs` | int | 复制出的目录数，包含被复制的根目录本身；复制单个文件时为 `0` |
+
+  - **Errors**
+    - `404`: 源路径不存在
+    - `409`: `destination` 已存在，包括 `destination` 与源路径相同
+    - `403`: 源路径为根目录，或 `destination` 为空
+    - `403`: 把目录复制到它自己的子目录下
+    - `400`: `destination` 的某个已存在父级是文件
+    - `422`: 缺少 `destination` 字段
+    - `500`: Data Server 无法连接
+
+复制单个文件：
+
+```bash
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"destination": "docs/a.copy.md"}' \
+  http://127.0.0.1:8000/workspace/copy/docs/a.md
+```
+
+```json
+{
+  "source": "docs/a.md",
+  "destination": "docs/a.copy.md",
+  "copied_files": 1,
+  "copied_dirs": 0
+}
+```
+
+递归复制目录：
+
+```bash
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"destination": "backup/docs"}' \
+  http://127.0.0.1:8000/workspace/copy/docs
+```
+
+```json
+{
+  "source": "docs",
+  "destination": "backup/docs",
+  "copied_files": 3,
+  "copied_dirs": 2
+}
+```
+
+- `destination` 是复制后的完整路径（含新名称），不是目标目录；
+- `copied_dirs` 包含被复制的根目录本身：`docs` 下有 1 个子目录时，复制 `docs` 的
+  `copied_dirs` 是 `2`（根目录 + 子目录）；复制单个文件时为 `0`；
+- 每个文件都会拿到新的文件 ID，payload 是独立副本，之后修改副本不影响源；
+- 源路径保持不变，只有目标侧出现新节点；
+- `destination` 的父目录不存在时会自动创建；目标已存在时不会覆盖，也不会与已有目录合并。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/copy_range.md"]
+[file content begin]
+# Workspace Copy Range API
+
+把源文件的一段字节复制成新文件。
+
+- **`/workspace/copy_range/{path:path}`**
+  - **Request**
+    - **method:** `POST`
+    - **type:** `JSON`
+    - **path:** `path` (str)：源文件
+    - **body:**
+      - `destination` (str)：新文件路径
+      - `start` (int)：起始偏移，`>= 0`
+      - `end` (int)：结束偏移（不含），`>= start`
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `{"source","destination","size"}`
+  - **Errors**
+    - `400`: 源是目录或区间非法
+    - `404`: 源不存在
+    - `409`: 目标已存在
+    - `500`: Data Server 无法连接
+
+```bash
+curl -X POST http://127.0.0.1:8000/workspace/copy_range/docs/a.bin \
+  -H "Content-Type: application/json" \
+  -d '{"destination":"slices/part-1.bin","start":0,"end":1024}'
+```
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/delete.md"]
+[file content begin]
+# Workspace Delete API
+
+删除工作区文件或目录。
+
+- **`/workspace/delete/{path:path}`**
+  - **Request**
+    - **method:** `DELETE`
+    - **path:**
+      - `path` (str): 要删除的虚拟路径
+    - **query:**
+      - `recursive` (bool): 默认 `false`；删除非空目录时必须为 `true`
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `DeleteResult`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `deleted_files` | int | 删除的文件数 |
+| `deleted_dirs` | int | 删除的目录数，包含目标目录本身 |
+
+  - **Errors**
+    - `404`: 路径不存在
+    - `409`: 目录非空且 `recursive=false`
+    - `403`: 尝试删除根目录
+    - `500`: Data Server 无法连接
+
+删除文件：
+
+```bash
+curl -X DELETE http://127.0.0.1:8000/workspace/delete/docs/readme.md
+# {"deleted_files": 1, "deleted_dirs": 0}
+```
+
+递归删除目录：
+
+```bash
+curl -X DELETE "http://127.0.0.1:8000/workspace/delete/docs?recursive=true"
+# {"deleted_files": 3, "deleted_dirs": 2}
+```
+
+`recursive=false` 只能删文件或空目录；非空目录会返回 `409`。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/du.md"]
+[file content begin]
+# Workspace Du API
+
+统计工作区文件或目录树的总字节数、文件数和目录数。
+
+- **`/workspace/du/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:** `path` (str)，根目录传空字符串
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `{"path","size","files","dirs"}`
+  - **Errors**
+    - `404`: 路径不存在
+    - `500`: Data Server 无法连接
+
+`dirs` 包含目标目录自身；文件返回 `files=1, dirs=0`。
+
+```bash
+curl http://127.0.0.1:8000/workspace/du/docs
+```
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/edit.md"]
+[file content begin]
+# Workspace Edit API
+
+替换工作区文件的半开字节区间 `[start, end)`。
+
+- **`/workspace/edit/{path:path}`**
+  - **Request**
+    - **method:** `POST`
+    - **type:** `JSON`
+    - **path:**
+      - `path` (str): 虚拟文件路径
+    - **body:**
+      - `start` (int): 区间起始偏移，`>= 0`
+      - `end` (int): 区间结束偏移（不含），`>= start`
+      - `data` (str): 替换内容的 Base64 文本
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** 编辑后的文件大小（整数）
+  - **Errors**
+    - `400`: `path` 为空、区间非法或 Base64 非法
+    - `404`: 文件不存在
+    - `400`: 目标是目录
+    - `500`: Data Server 无法连接
+
+```bash
+curl -X POST http://127.0.0.1:8000/workspace/edit/docs/a.bin \
+  -H "Content-Type: application/json" \
+  -d '{"start": 2, "end": 5, "data": "cmVwbGFjZW1lbnQ="}'
+# 12
+```
+
+`start == end` 是插入，`data` 为空是删除。编辑会写新 payload，索引更新成功后才删除旧 payload。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/exists.md"]
+[file content begin]
+# Workspace Exists API
+
+判断工作区路径是否存在。
+
+- **`/workspace/exists/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:**
+      - `path` (str): 虚拟路径
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `true` 或 `false`
+  - **Errors**
+    - `500`: Data Server 无法连接
+
+路径不存在不是错误，仍然返回 `200` 和 `false`。
+
+```bash
+curl http://127.0.0.1:8000/workspace/exists/docs/a.md
+# true
+
+curl http://127.0.0.1:8000/workspace/exists/docs/missing.md
+# false
+```
+
+只判断存在性，不读取文件内容；也不区分文件还是目录。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/get_file.md"]
+[file content begin]
+# Workspace Get File API
+
+读取工作区文件，返回原始字节。
+
+- **`/workspace/get_file/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:**
+      - `path` (str): 虚拟文件路径，例如 `docs/readme.md`
+    - **headers:**
+      - `Range` (str): 可选，标准字节区间，例如 `bytes=0-1023`、`bytes=1024-`、`bytes=-512`
+      - `If-Range` (str): 可选，原样透传给 Data Server
+  - **Response**
+    - **type:** `Binary`
+    - **Content-Type:** `application/octet-stream`
+    - **Content:** *完整文件字节（200）或区间字节（206）*
+    - **Headers:** `Accept-Ranges: bytes`；206 时带 `Content-Range: bytes <start>-<end>/<size>`
+  - **Errors**
+    - `416`: `Range` 非法或越界
+    - `404`: 文件不存在，或索引存在但数据文件丢失
+    - `400`: `path` 指向的是目录
+    - `500`: Data Server 无法连接
+
+```bash
+# 完整读取
+curl --output readme.md \
+  http://127.0.0.1:8000/workspace/get_file/docs/readme.md
+
+# 按字节区间读取
+curl -H "Range: bytes=0-1023" \
+  --output first-1k.bin \
+  http://127.0.0.1:8000/workspace/get_file/docs/readme.md
+```
+
+`Range` 通过请求头透传给 Data Server；206 和 `Content-Range` 会原样返回给调用方。
+需要按文本读取时用 [Get Text](./get_text.md)，不要自行假设文件编码。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/get_info.md"]
+[file content begin]
+# Workspace Get Info API
+
+获取工作区文件的元信息。
+
+- **`/workspace/get_info/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:**
+      - `path` (str): 虚拟文件路径
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `FileInfo`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `size` | int | 文件大小，单位字节 |
+| `st_mtime` | float | 最后修改时间（秒级时间戳） |
+| `st_mtime_ns` | int | 最后修改时间（纳秒级时间戳） |
+| `st_atime` | float | 最后访问时间（秒级时间戳） |
+| `st_atime_ns` | int | 最后访问时间（纳秒级时间戳） |
+| `st_mode` | str | `os.stat().st_mode` 的二进制字符串 |
+
+  - **Errors**
+    - `404`: 文件不存在
+    - `400`: `path` 指向的是目录
+    - `500`: Data Server 无法连接
+
+```bash
+curl http://127.0.0.1:8000/workspace/get_info/docs/a.md
+```
+
+```json
+{
+  "size": 5,
+  "st_mtime": 1793081495.52,
+  "st_mtime_ns": 1793081495522713100,
+  "st_atime": 1793081495.54,
+  "st_atime_ns": 1793081495546711800,
+  "st_mode": "0b1000000110110110"
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/get_text.md"]
+[file content begin]
+# Workspace Get Text API
+
+读取工作区文件并按指定编码解码为文本。
+
+- **`/workspace/get_text/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:**
+      - `path` (str): 虚拟文件路径，例如 `docs/readme.md`
+    - **query:**
+      - `text_encoding` (str): 解码编码，默认 `utf-8`
+  - **Response**
+    - **type:** `Text`
+    - **Content-Type:** `text/plain`
+    - **Content:** *解码后的文件文本*
+  - **Errors**
+    - `404`: 文件不存在
+    - `400`: `path` 指向的是目录
+    - `400`: `text_encoding` 无效或内容无法按该编码解码
+    - `500`: Data Server 无法连接
+
+```bash
+curl "http://127.0.0.1:8000/workspace/get_text/docs/readme.md"
+curl "http://127.0.0.1:8000/workspace/get_text/docs/readme.md?text_encoding=gbk"
+```
+
+二进制文件请用 [Get File](./get_file.md)，避免解码失败。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/glob.md"]
+[file content begin]
+# Workspace Glob API
+
+在指定目录下按 glob 模式匹配虚拟路径。
+
+- **`/workspace/glob/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:**
+      - `path` (str): 扫描起始目录；根目录用 `/workspace/glob/`
+    - **query:**
+      - `pattern` (str): 必填，glob 模式
+      - `recursive` (bool): 默认 `false`；`true` 时等价于 `**/<pattern>`
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** *完整虚拟路径数组，可能包含目录*
+  - **Errors**
+    - `404`: 起始目录不存在
+    - `400`: 起始路径是文件
+    - `400`: `pattern` 为空
+    - `422`: 缺少 `pattern`
+    - `500`: Data Server 无法连接
+
+匹配规则：
+
+- `*` / `?` / `[...]` 只匹配一个路径段；
+- `**` 可以跨任意层目录；
+- 裸模式（不含 `/` 和 `**`）只匹配直接子项；
+- `recursive=true` 时在起始目录下按任意深度匹配。
+
+```bash
+curl "http://127.0.0.1:8000/workspace/glob/docs?pattern=*.md"
+# ["docs/a.md"]
+
+curl "http://127.0.0.1:8000/workspace/glob/docs?pattern=*.md&recursive=true"
+# ["docs/a.md", "docs/sub/c.md"]
+```
+
+只匹配单条路径请用 [Rematch](./rematch.md)；需要全部后代路径不带模式时用
+[List Dir](./list_dir.md) 的 `recursive=true`。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/hash.md"]
+[file content begin]
+# Workspace Hash API
+
+计算工作区文件的 SHA-256 摘要。
+
+- **`/workspace/hash/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:** `path` (str)
+    - **query:** `algorithm` (str)，默认 `sha256`，目前只支持 SHA-256
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `{"algorithm","digest","size"}`
+  - **Errors**
+    - `400`: 不支持的算法
+    - `404`: 文件不存在
+    - `400`: 路径是目录
+    - `500`: Data Server 无法连接
+
+```bash
+curl http://127.0.0.1:8000/workspace/hash/docs/a.bin
+```
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/index.md"]
+[file content begin]
+# Workspace API
+
+通过 Backend 的 `DataClient` 访问工作区，不需要直接连接 Data Server。
+
+所有 `path` 都是相对工作区根目录的虚拟路径，**不带开头的 `/`**；
+接口本身不额外鉴权，鉴权/访问控制应放在反向代理或上层。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | [`/workspace/get_file/{path:path}`](./get_file.md) | 读取文件原始字节 |
+| `GET` | [`/workspace/get_text/{path:path}`](./get_text.md) | 按文本读取文件 |
+| `GET` | [`/workspace/list_dir/{path:path}`](./list_dir.md) | 列出直接子项或递归后代 |
+| `GET` | [`/workspace/glob/{path:path}`](./glob.md) | glob 模式匹配 |
+| `GET` | [`/workspace/rematch/{path:path}`](./rematch.md) | 正则匹配单条路径 |
+| `GET` | [`/workspace/get_info/{path:path}`](./get_info.md) | 文件元信息 |
+| `GET` | [`/workspace/exists/{path:path}`](./exists.md) | 判断路径是否存在 |
+| `GET` | [`/workspace/is_file/{path:path}`](./is_file.md) | 判断路径是否为文件 |
+| `GET` | [`/workspace/is_dir/{path:path}`](./is_dir.md) | 判断路径是否为目录 |
+| `POST` | [`/workspace/write_file/{path:path}`](./write_file.md) | 写入文件 |
+| `POST` | [`/workspace/append/{path:path}`](./append.md) | 追加原始字节 |
+| `POST` | [`/workspace/truncate/{path:path}`](./truncate.md) | 调整文件大小 |
+| `POST` | [`/workspace/touch/{path:path}`](./touch.md) | 创建空文件或刷新 mtime |
+| `POST` | [`/workspace/edit/{path:path}`](./edit.md) | 替换字节区间（Base64） |
+| `POST` | [`/workspace/mkdir/{path:path}`](./mkdir.md) | 创建目录，自动补齐中间目录 |
+| `POST` | [`/workspace/move/{path:path}`](./move.md) | 移动或重命名，body 为 `{"destination": "..."}` |
+| `POST` | [`/workspace/copy/{path:path}`](./copy.md) | 复制文件或目录树，body 为 `{"destination": "..."}` |
+| `DELETE` | [`/workspace/delete/{path:path}`](./delete.md) | 删除文件或目录 |
+| `GET` | [`/workspace/hash/{path:path}`](./hash.md) | 计算 SHA-256 |
+| `GET` | [`/workspace/du/{path:path}`](./du.md) | 统计字节数/文件数/目录数 |
+| `GET` | [`/workspace/tree/{path:path}`](./tree.md) | 返回嵌套树 |
+| `POST` | [`/workspace/copy_range/{path:path}`](./copy_range.md) | 把字节区间复制成新文件 |
+
+这些端点与 `DataClient` 的公开操作一一对应：
+
+```text
+get_file / get_text / list_dir / glob / rematch
+get_info / exists / is_file / is_dir / write_file
+append / truncate / touch / edit
+mkdir / move / copy / copy_range / delete
+hash / du / tree
+```
+
+`DataClient.close()`、`base_url`、`quote_path()`、`operation_url()` 属于生命周期或内部工具，
+没有对应的 HTTP 端点。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/is_dir.md"]
+[file content begin]
+# Workspace Is Dir API
+
+判断工作区中的路径是不是目录。
+
+- **`/workspace/is_dir/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:**
+      - `path` (str): 要判断的虚拟路径
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `true` 或 `false`
+  - **Errors**
+    - `500`: Data Server 无法连接
+
+路径不存在、路径是文件都返回 `200` 和 `false`，不会抛 404/400。
+
+```bash
+curl http://127.0.0.1:8000/workspace/is_dir/docs
+# true
+
+curl http://127.0.0.1:8000/workspace/is_dir/docs/readme.md
+# false
+```
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/is_file.md"]
+[file content begin]
+# Workspace Is File API
+
+判断工作区中的路径是不是文件。
+
+- **`/workspace/is_file/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:**
+      - `path` (str): 要判断的虚拟路径
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `true` 或 `false`
+  - **Errors**
+    - `500`: Data Server 无法连接
+
+路径不存在、路径是目录都返回 `200` 和 `false`，不会抛 404/400。
+
+```bash
+curl http://127.0.0.1:8000/workspace/is_file/docs/readme.md
+# true
+
+curl http://127.0.0.1:8000/workspace/is_file/docs
+# false
+```
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/list_dir.md"]
+[file content begin]
+# Workspace List Dir API
+
+列出工作区目录的直接子项，或递归列出全部后代路径。
+
+- **`/workspace/list_dir/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:**
+      - `path` (str): 虚拟目录路径；根目录用 `/workspace/list_dir/`
+    - **query:**
+      - `recursive` (bool): 默认 `false`；`true` 时递归列出所有后代
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** *完整虚拟路径数组，文件和目录都包含*
+  - **Errors**
+    - `404`: 目录不存在
+    - `400`: `path` 指向的是文件
+    - `500`: Data Server 无法连接
+
+根目录直接子项：
+
+```bash
+curl http://127.0.0.1:8000/workspace/list_dir/
+# ["docs", "images"]
+```
+
+递归：
+
+```bash
+curl "http://127.0.0.1:8000/workspace/list_dir/docs?recursive=true"
+# ["docs/a.md", "docs/sub", "docs/sub/c.md"]
+```
+
+`recursive=false` 只返回直接子项；`recursive=true` 返回所有后代，**不含起始目录自身**。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/mkdir.md"]
+[file content begin]
+# Workspace Mkdir API
+
+创建目录；缺失的中间目录会自动补齐。
+
+- **`/workspace/mkdir/{path:path}`**
+  - **Request**
+    - **method:** `POST`
+    - **path:**
+      - `path` (str): 目标虚拟目录路径，例如 `docs/notes`
+    - **body:** 无
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** *规范化后的目录路径（单个 JSON 字符串，不是对象）*
+  - **Errors**
+    - `409`: 目标路径已存在，文件或目录都算
+    - `400`: 中间路径是文件
+    - `403`: `path` 为空或为根目录
+    - `500`: Data Server 无法连接
+
+```bash
+curl -X POST http://127.0.0.1:8000/workspace/mkdir/docs/notes
+# "docs/notes"
+```
+
+返回值是规范化后的路径；规范化会去掉首尾的 `/` 和空路径段，
+所以请求 `docs//notes/` 同样返回 `"docs/notes"`。
+
+不需要逐级创建：`/workspace/mkdir/a/b/c` 会同时补出 `a` 和 `a/b`。
+目标已存在时不会覆盖，也不会静默成功，而是返回 `409`。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/move.md"]
+[file content begin]
+# Workspace Move API
+
+移动或重命名工作区中的文件或目录；只调整索引节点，文件 ID 和 payload 保持不变。
+
+- **`/workspace/move/{path:path}`**
+  - **Request**
+    - **method:** `POST`
+    - **type:** `JSON`
+    - **path:**
+      - `path` (str): 源虚拟路径，例如 `docs/readme.md`
+    - **body:**
+      - `destination` (str): 目标虚拟路径，需要写出新名称，例如 `docs/archive/readme.md`
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `MoveResult`
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `source` | str | 规范化后的源路径，即移动前的位置 |
+| `destination` | str | 规范化后的目标路径 |
+
+  - **Errors**
+    - `404`: 源路径不存在
+    - `409`: `destination` 已存在
+    - `403`: 源路径为根目录，或 `destination` 为空
+    - `403`: 把目录移动到它自己的子目录下
+    - `400`: `destination` 的某个已存在父级是文件
+    - `422`: 缺少 `destination` 字段
+    - `500`: Data Server 无法连接
+
+移动文件：
+
+```bash
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"destination": "docs/archive/readme.md"}' \
+  http://127.0.0.1:8000/workspace/move/docs/readme.md
+```
+
+```json
+{
+  "source": "docs/readme.md",
+  "destination": "docs/archive/readme.md"
+}
+```
+
+同父目录内换名就是重命名：
+
+```bash
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"destination": "docs/README.md"}' \
+  http://127.0.0.1:8000/workspace/move/docs/readme.md
+```
+
+- `destination` 是移动后的完整路径（含新名称），不是目标目录；
+- 只改索引，文件 ID 与 payload 都不变，不会复制数据；移动目录会连同整棵子树一起移动；
+- 源与目标相同时是 no-op，不产生任何改动，仍返回 `200` 和这两个路径；
+- `destination` 的父目录不存在时会自动创建；目标已存在时不会覆盖。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/rematch.md"]
+[file content begin]
+# Workspace Rematch API
+
+用 Python 正则表达式匹配单条虚拟路径。
+
+- **`/workspace/rematch/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:**
+      - `path` (str): 要匹配的虚拟路径
+    - **query:**
+      - `pattern` (str): 必填，Python 正则表达式
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** `true` 或 `false`
+  - **Errors**
+    - `400`: `pattern` 为空
+    - `400`: 正则表达式非法
+    - `422`: 缺少 `pattern`
+    - `500`: Data Server 无法连接
+
+使用 `re.match`，从路径开头匹配；**不检查路径是否真实存在**。
+
+```bash
+curl "http://127.0.0.1:8000/workspace/rematch/docs/a.md?pattern=.*\.md$"
+# true
+
+curl "http://127.0.0.1:8000/workspace/rematch/docs/a.md?pattern=\.md$"
+# false（re.match 从开头匹配）
+```
+
+要判断存在性用 [Exists](./exists.md)；要扫描目录用 [Glob](./glob.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/touch.md"]
+[file content begin]
+# Workspace Touch API
+
+创建空文件，或刷新已有文件的修改时间。
+
+- **`/workspace/touch/{path:path}`**
+  - **Request**
+    - **method:** `POST`
+    - **path:**
+      - `path` (str): 虚拟文件路径
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** 当前文件大小（整数；新建时为 0）
+  - **Errors**
+    - `400`: `path` 为空
+    - `400`: 目标是目录
+    - `400`: 父路径是文件
+    - `500`: Data Server 无法连接
+
+```bash
+curl -X POST http://127.0.0.1:8000/workspace/touch/docs/new.bin
+# 0
+```
+
+已存在的文件不会被清空，只刷新 mtime。
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/tree.md"]
+[file content begin]
+# Workspace Tree API
+
+返回工作区路径的嵌套树。
+
+- **`/workspace/tree/{path:path}`**
+  - **Request**
+    - **method:** `GET`
+    - **path:** `path` (str)，根目录传空字符串
+    - **query:** `max_depth` (int)，默认 `-1`；`0` 只返回根节点
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** 文件 `{"path","type":"file","size"}`；目录 `{"path","type":"directory","children":[...]}`
+  - **Errors**
+    - `400`: `max_depth < -1`
+    - `404`: 路径不存在
+    - `500`: Data Server 无法连接
+
+```bash
+curl "http://127.0.0.1:8000/workspace/tree/docs?max_depth=2"
+```
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/truncate.md"]
+[file content begin]
+# Workspace Truncate API
+
+把已有工作区文件调整为指定字节数：缩短截断尾部，扩大用零字节补齐。
+
+- **`/workspace/truncate/{path:path}`**
+  - **Request**
+    - **method:** `POST`
+    - **path:**
+      - `path` (str): 虚拟文件路径
+    - **query:**
+      - `size` (int): 必填，目标字节数，必须 `>= 0`
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** 调整后的文件大小（整数）
+  - **Errors**
+    - `400`: `path` 为空或 `size` 为负数
+    - `404`: 文件不存在
+    - `400`: 目标是目录
+    - `500`: Data Server 无法连接
+
+```bash
+curl -X POST "http://127.0.0.1:8000/workspace/truncate/docs/a.bin?size=1024"
+# 1024
+```
+
+[file content end]
+
+[file: "./server-docs/docs/api_table/workspace_api/write_file.md"]
+[file content begin]
+# Workspace Write File API
+
+把上传的文件写入工作区。
+
+- **`/workspace/write_file/{path:path}`**
+  - **Request**
+    - **method:** `POST`
+    - **type:** `multipart/form-data`
+    - **path:**
+      - `path` (str): 目标虚拟文件路径
+    - **form:**
+      - `file` (file): 必填，文件内容；文件名和 Content-Type 会传给 `DataClient.write_file`
+  - **Response**
+    - **type:** `JSON`
+    - **Content:** *写入的字节数（整数）*
+  - **Errors**
+    - `400`: 目标路径为空
+    - `400`: 目标路径是目录
+    - `400`: 父路径是文件
+    - `422`: 缺少 `file` 字段
+    - `500`: Data Server 无法连接
+
+目标不存在时会自动创建文件节点和中间目录；同名文件会被覆盖。
+
+```bash
+curl -F "file=@readme.md" \
+  http://127.0.0.1:8000/workspace/write_file/docs/readme.md
+# 1234
+```
+
+不需要先创建目录；`/workspace/write_file/a/b/c.txt` 会自动创建 `a/b`。
+
 [file content end]
 
 [file: "./server-docs/docs/configs/blacklist.md"]
@@ -10541,6 +11753,63 @@ PS: 配置管理器会递归扫描环境变量`CONFIG_DIR`下的所有json/yaml�
 
                 // 调度触发器服务的 URL
                 "server_base_url": "http://localhost:5000",
+            },
+
+            // 现实路径（realspace）工具配置
+            "realspace": {
+
+                // 每个条目是一个允许访问的根路径
+                // 以及该路径上允许执行的操作
+                //
+                // 路径按 expanduser().resolve() 规范化
+                // 目标路径必须等于 path，或位于 path 之下
+                //
+                // 空白名单表示拒绝所有 realspace 操作
+                "writelist": [
+                    {
+                        // 允许访问的根路径
+                        "path": "./AgentWorkspace",
+
+                        // 基础读写
+                        "read": false,
+                        "read_text": false,
+                        "write": false,
+
+                        // 原地修改
+                        "append": false,
+                        "truncate": false,
+                        "touch": false,
+                        "edit": false,
+
+                        // 文本模式编辑
+                        "edit_text": false,
+                        "edit_text_by_char": false,
+                        "edit_text_by_line": false,
+                        "edit_text_regex": false,
+
+                        // 删除与查询
+                        "delete": false,
+                        "exists": false,
+                        "is_file": false,
+                        "is_dir": false,
+                        "glob": false,
+                        "rematch": false,
+                        "list": false,
+                        "info": false,
+
+                        // 目录与复制
+                        "mkdir": false,
+                        "move": false,
+                        "copy": false,
+                        "copy_range": false,
+                        "get_url": false,
+
+                        // 统计与校验
+                        "hash": false,
+                        "du": false,
+                        "tree": false
+                    }
+                ]
             }
         }
     },
@@ -11352,6 +12621,8 @@ PS: 首行必须是`[REGEX PARALLEL FILE]`或`[REGEX SERIES FILE]`
 | `ADMIN_API_KEY` | 管理员API_Key (用于Repeater的管理员操作身份验证) | **选填但生产环境建议填写</br>如果填写的不够随机，程序会报错</br>建议先执行一次取生成的API_Key** | *\*自动生成随机 API Key* |
 | `CONFIG_DIR` | 配置文件夹路径 | **选填** | `./config/project_config` |
 | `CONFIG_FORCE_LOAD_LIST` | 配置文件强制加载列表(元素为配置文件路径) | **选填** | *`["./config/project_config/configs.json", "./config/project_config/configs2.json"]`* |
+| `METASO_API_KEY` | Metaso API_Key (用于Metaso的API调用) | **选填，但如果使用 Metaso 工具则必填** | |
+| `DEEPSEEK_API_KEY` | Deepseek API_Key (用于Deepseek的API调用) | **选填，但如果使用 Deepseek 工具则必填** | |
 | `HOST` | 服务监听的IP | **选填** | `0.0.0.0` |
 | `PORT` | 服务监听的端口 | **选填** | `8080` |
 | `WORKERS` | 服务监听的进程数 | **选填** | `1` |
@@ -11376,7 +12647,7 @@ PS: 首行必须是`[REGEX PARALLEL FILE]`或`[REGEX SERIES FILE]`
 
 - [Main Config](./configs/main.md)
 - [Blacklist](./configs/blacklist.md)
-- [User_Nickname_Mapping](./configs/uer_nickname_mapping.md)
+- [User_Nickname_Mapping](./configs/user_nickname_mapping.md)
 
 用于管理程序的运行行为
 以及模型资源等内容
@@ -11546,6 +12817,8 @@ LICENSES/
 | Static Resource Server | `1.0.0`    | 静态资源服务 | [Github](https://github.com/qeggs-dev/static-resources-server) |
 | Nexus                  | `1.0.0.0`  | 数据共享服务 | [Github](https://github.com/repeater-bot/repeater-nexus) |
 | Render Server          | `1.0.0`    | 渲染服务     | [Github](https://github.com/repeater-bot/repeater-render-server) |
+| Watermark Server       | `0.1.0`    | 水印服务     | [Github](https://github.com/repeater-bot/watermark_server) |
+| Data Server            | `1.2.0`    | 数据服务     | [Github](https://github.com/repeater-bot/data_server) |
 [file content end]
 
 [file: "./server-docs/docs/template_engine/functions/age.md"]
@@ -12137,22 +13410,58 @@ Asteval 是一个用于执行 Python 表达式的工具。它允许你将 Python
 ```
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/delete_horizontal_context.md"]
+[file: "./server-docs/docs/tool_calls/built-in/deepseek/deepseek_fetch.md"]
 [file content begin]
-# Delete Horizontal Context
+# Deepseek Fetch
 
-删除与其他实例对话后对方的聊天记录
+Deepseek Fetch API 适配
+使用它你需要配置环境变量 `DEEPSEEK_API_KEY`
 
-注册名：`delete_horizontal_context`
+注册名：`deepseek_api_fetch`
 
-接受一个参数
+接受一个参数：
 ``` json
 {
-    "instance_id": "..." // The instance ID to access.
+  "url": "", // The URL to fetch. Must be at most 8192 characters and an HTTP or HTTPS URL with a host. The URL must not contain a username or password.
 }
 ```
 
-返回值参考 [删除上下文](./../../api_table/userdata_api/context/delete/delete.md)
+返回结果：
+``` json
+{
+  "static_code": 200, // The static code of the response
+  "data": {...} // The data of the response
+}
+```
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/deepseek/deepseek_search.md"]
+[file content begin]
+# Deepseek Search
+
+Deepseek Search API 适配
+使用它你需要配置环境变量 `DEEPSEEK_API_KEY`
+
+注册名：`deepseek_api_search`
+
+接受五个参数：
+``` json
+{
+  "query": "", // The search query. Supports operators such as `site:`, `-site:`, and quoted phrases. Must contain 1 to 128 Unicode characters and cannot be all whitespace.
+  "count": 10, // The number of results to return, between 1 and 50. Defaults to 10.
+  "ori_question": null, // The user's original question that triggered the search, between 1 and 128 characters. Providing it can improve query understanding. `null` is treated as not provided.
+  "localization": null, // An optional IP address used to localize search results. Defaults to an empty string.
+  "need_content": false, // Whether to return page content in `content`. Defaults to `false`; when `false`, `content` is always an empty string.
+}
+```
+
+返回结果：
+``` json
+{
+  "static_code": 200, // The static code of the response
+  "data": {...} // The data of the response
+}
+```
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/demo.md"]
@@ -12177,11 +13486,13 @@ f"Hello {args.name}, your data is {args.data}"
 ```
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/dispatch_ask_questions.md"]
+[file: "./server-docs/docs/tool_calls/built-in/dispatch_trigger/dispatch_ask_questions.md"]
 [file content begin]
 # Dispatch Ask Questions
 
 向用户发起问题，并获取用户的回答
+
+注册名：`dispatch_trigger_ask_questions`
 
 **注意：** 该工具要求 Dispatch 服务器中必须包含 `/echo` 与 `/npecho` 两个 Handler，且在填参为空时等待用户输入。
 
@@ -12205,14 +13516,14 @@ f"Hello {args.name}, your data is {args.data}"
 由于该工具会直接返回响应结果文本，所以此处响应格式仅供参考
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/dispatch_trigger.md"]
+[file: "./server-docs/docs/tool_calls/built-in/dispatch_trigger/dispatch_trigger.md"]
 [file content begin]
 # Dispatch Trigger
 
 按 Repeater 客户端通信协议向客户端发起触发请求
 需在 `tool_calls.tools_configs.dispatch_trigger` 中配置客户端地址
 
-注册名：`dispatch_trigger`
+注册名：`dispatch_trigger_execute`
 
 接受六个参数
 ``` json
@@ -12222,7 +13533,8 @@ f"Hello {args.name}, your data is {args.data}"
   "message": "", // The cq.code message that needs to be sent.
   "args": null, // Optionally, the message data will be overwritten when args is present.
   "message_id": 0, // Message ID, which identifies the ID of the current message.
-  "timeout": 2400 // Timeout for the request.
+  "timeout": 2400, // Timeout for the request.
+  "output": true // Output the execution results synchronously to the real environment. (If False, it executes silently.)
 }
 ```
 
@@ -12232,6 +13544,32 @@ f"Hello {args.name}, your data is {args.data}"
   "messages": [], // Copy back the results of the execution.
   "error": null, // An error occurred during parsing.
   "retcode": 0 // The response code returned by the target Handler.
+}
+```
+由于该工具会直接返回响应结果文本，所以此处响应格式仅供参考
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/dispatch_trigger/get_dispatch_bots.md"]
+[file content begin]
+# Get Dispatch Bots
+
+获取客户端支持的 Bot 列表
+
+注册名：`dispatch_trigger_get_bots`
+
+用来在调用 `dispatch_trigger` 之前发现可用的 `bot_id`。
+
+接受一个参数
+``` json
+{
+  "timeout": 60 // Request timeout
+}
+```
+
+返回 bot_id 列表：
+``` json
+{
+    "bots_list": ["123456789", "987654321"] // List of bot_id
 }
 ```
 由于该工具会直接返回响应结果文本，所以此处响应格式仅供参考
@@ -12264,47 +13602,6 @@ f"Hello {args.name}, your data is {args.data}"
 ```
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/get_dispatch_bots.md"]
-[file content begin]
-# Get Dispatch Bots
-
-获取客户端支持的 Bot 列表
-
-注册名：`get_dispatch_bots`
-
-用来在调用 `dispatch_trigger` 之前发现可用的 `bot_id`。
-
-接受一个参数
-``` json
-{
-  "timeout": 60 // Request timeout
-}
-```
-
-返回 bot_id 列表：
-``` json
-{
-    "bots_list": ["123456789", "987654321"] // List of bot_id
-}
-```
-由于该工具会直接返回响应结果文本，所以此处响应格式仅供参考
-[file content end]
-
-[file: "./server-docs/docs/tool_calls/built-in/get_horizontal_ids.md"]
-[file content begin]
-# Get Horizontal Ids
-
-获取水平 ID 列表
-用来代替 URL 访问其他服务器
-
-注册名：`get_horizontal_ids`
-
-返回可以被访问的水平ID列表。
-``` python
-["repeater1", "repeater2", "repeater3"]
-```
-[file content end]
-
 [file: "./server-docs/docs/tool_calls/built-in/get_models.md"]
 [file content begin]
 # Get Models
@@ -12323,13 +13620,46 @@ f"Hello {args.name}, your data is {args.data}"
 返回来自 Model Info Server 的模型列表
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/horizontal_access.md"]
+[file: "./server-docs/docs/tool_calls/built-in/horizontal_access/delete_horizontal_context.md"]
+[file content begin]
+# Delete Horizontal Context
+
+删除与其他实例对话后对方的聊天记录
+
+注册名：`horizontal_access_delete_context`
+
+接受一个参数
+``` json
+{
+    "instance_id": "..." // The instance ID to access.
+}
+```
+
+返回值参考 [删除上下文](../../../api_table/userdata_api/context/delete/delete.md)
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/horizontal_access/get_horizontal_ids.md"]
+[file content begin]
+# Get Horizontal Ids
+
+获取水平 ID 列表
+用来代替 URL 访问其他服务器
+
+注册名：`horizontal_access_get_ids`
+
+返回可以被访问的水平ID列表。
+``` python
+["repeater1", "repeater2", "repeater3"]
+```
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/horizontal_access/horizontal_access.md"]
 [file content begin]
 # Horizontal Access
 
 横向发起对其他实例的聊天请求
 
-注册名：`horizontal_access`
+注册名：`horizontal_access_chat`
 
 接受四个参数
 ``` json
@@ -12491,6 +13821,898 @@ Metaso 用于快速进行互联网搜索并进行 AI 总结
 ```
 [file content end]
 
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_append.md"]
+[file content begin]
+# Realspace 追加字节
+
+注册名：`realspace_append`
+
+## 参数
+
+path: 文件路径；data: Base64 文本
+
+## 返回
+
+追加后的文件大小
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `append` 为 `true`。
+`append` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "append": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_copy.md"]
+[file content begin]
+# Realspace 复制文件或目录
+
+注册名：`realspace_copy`
+
+## 参数
+
+path: 源路径；destination: 目标路径
+
+## 返回
+
+source / destination / copied_files / copied_dirs
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `copy_` 为 `true`。
+`copy_` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "copy_": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_copy_range.md"]
+[file content begin]
+# Realspace 复制字节区间
+
+注册名：`realspace_copy_range`
+
+## 参数
+
+path: 源文件；destination: 新文件；start/end: 半开区间
+
+## 返回
+
+source / destination / size
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `copy_range` 为 `true`。
+`copy_range` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "copy_range": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_delete.md"]
+[file content begin]
+# Realspace 删除文件或目录
+
+注册名：`realspace_delete`
+
+## 参数
+
+path: 文件路径；recursive: 是否递归删除非空目录
+
+## 返回
+
+deleted_files / deleted_dirs
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `delete` 为 `true`。
+`delete` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "delete": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_du.md"]
+[file content begin]
+# Realspace 统计磁盘占用
+
+注册名：`realspace_du`
+
+## 参数
+
+path: 文件或目录路径
+
+## 返回
+
+path / size / files / dirs
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `du` 为 `true`。
+`du` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "du": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit.md"]
+[file content begin]
+# Realspace 替换字节区间
+
+注册名：`realspace_edit`
+
+## 参数
+
+path: 文件路径；data: Base64 文本；start/end: 半开区间
+
+## 返回
+
+编辑后的文件大小
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `edit` 为 `true`。
+`edit` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "edit": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit_text.md"]
+[file content begin]
+# Realspace 按字符/行列/两者同时编辑文本
+
+注册名：`realspace_edit_text`
+
+## 参数
+
+path、replacement、start_char/end_char、start_line/start_column、end_line/end_column、encoding
+
+## 返回
+
+mode、起止字符偏移和行列、替换结果
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `edit_text` 为 `true`。
+
+文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit_text_by_char.md"]
+[file content begin]
+# Realspace 按绝对字符偏移编辑文本
+
+注册名：`realspace_edit_text_by_char`
+
+## 参数
+
+path、replacement、start、end、encoding
+
+## 返回
+
+mode=\"char\" 的编辑结果
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `edit_text_by_char` 为 `true`。
+
+文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit_text_by_line.md"]
+[file content begin]
+# Realspace 按行列编辑文本
+
+注册名：`realspace_edit_text_by_line`
+
+## 参数
+
+path、replacement、start_line、start_column、end_line、end_column、encoding
+
+## 返回
+
+mode=\"line\" 的编辑结果
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `edit_text_by_line` 为 `true`。
+
+文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit_text_regex.md"]
+[file content begin]
+# Realspace 正则扫描并替换文本
+
+注册名：`realspace_edit_text_regex`
+
+## 参数
+
+path、pattern、replacement、count、ignore_case、multiline、dotall、encoding
+
+## 返回
+
+替换数量、匹配位置；无匹配报错
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `edit_text_regex` 为 `true`。
+
+文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_exists.md"]
+[file content begin]
+# Realspace 判断路径是否存在
+
+注册名：`realspace_exists`
+
+## 参数
+
+path: 文件或目录路径
+
+## 返回
+
+bool
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `exists` 为 `true`。
+`exists` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "exists": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_get_url.md"]
+[file content begin]
+# Realspace 获取文件 URL
+
+注册名：`realspace_get_url`
+
+## 参数
+
+path: 文件路径
+
+## 返回
+
+file:// URL
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `get_url` 为 `true`。
+`get_url` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "get_url": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_get_writelist.md"]
+[file content begin]
+# Realspace 获取白名单
+
+注册名：`realspace_get_writelist`
+
+## 参数
+
+无参数
+
+## 返回
+
+writelist 的完整条目列表
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `get_writelist` 为 `true`。
+`get_writelist` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "get_writelist": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_glob.md"]
+[file content begin]
+# Realspace glob 匹配
+
+注册名：`realspace_glob`
+
+## 参数
+
+path: 起始目录；pattern: 模式；recursive: 是否递归
+
+## 返回
+
+匹配到的完整路径列表
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `glob` 为 `true`。
+`glob` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "glob": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_hash.md"]
+[file content begin]
+# Realspace 计算 SHA-256
+
+注册名：`realspace_hash`
+
+## 参数
+
+path: 文件路径；algorithm: 目前只支持 sha256
+
+## 返回
+
+algorithm / digest / size
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `hash` 为 `true`。
+`hash` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "hash": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_info.md"]
+[file content begin]
+# Realspace 读取元数据
+
+注册名：`realspace_info`
+
+## 参数
+
+path: 路径
+
+## 返回
+
+size / mtime / atime / mode
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `info` 为 `true`。
+`info` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "info": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_is_dir.md"]
+[file content begin]
+# Realspace 判断是否目录
+
+注册名：`realspace_is_dir`
+
+## 参数
+
+path: 路径
+
+## 返回
+
+bool
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `is_dir` 为 `true`。
+`is_dir` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "is_dir": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_is_file.md"]
+[file content begin]
+# Realspace 判断是否文件
+
+注册名：`realspace_is_file`
+
+## 参数
+
+path: 路径
+
+## 返回
+
+bool
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `is_file` 为 `true`。
+`is_file` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "is_file": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_list.md"]
+[file content begin]
+# Realspace 列出目录
+
+注册名：`realspace_list`
+
+## 参数
+
+path: 目录路径；recursive: 是否递归
+
+## 返回
+
+完整路径列表
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `list` 为 `true`。
+`list` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "list": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_mkdir.md"]
+[file content begin]
+# Realspace 创建目录
+
+注册名：`realspace_mkdir`
+
+## 参数
+
+path: 目录路径，自动补齐父目录
+
+## 返回
+
+创建的目录路径
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `mkdir` 为 `true`。
+`mkdir` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "mkdir": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_move.md"]
+[file content begin]
+# Realspace 移动/重命名
+
+注册名：`realspace_move`
+
+## 参数
+
+path: 源路径；destination: 目标路径
+
+## 返回
+
+source / destination
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `move` 为 `true`。
+`move` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "move": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_read.md"]
+[file content begin]
+# Realspace 读取文件
+
+注册名：`realspace_read`
+
+## 参数
+
+path: 文件路径；content: inline 内容或写入变量；offset/length: 可选字节区间
+
+## 返回
+
+文本/字节，或写入变量的确认信息
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `read` 为 `true`。
+`read` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "read": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_read_text.md"]
+[file content begin]
+# Realspace 读取真实文本文件
+
+注册名：`realspace_read_text`
+
+## 参数
+
+path、encoding
+
+## 返回
+
+客户端分行、行号、字符偏移和元数据
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `read_text` 为 `true`。
+
+文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_rematch.md"]
+[file content begin]
+# Realspace 正则匹配路径
+
+注册名：`realspace_rematch`
+
+## 参数
+
+path: 路径；pattern: 正则
+
+## 返回
+
+bool
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `rematch` 为 `true`。
+`rematch` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "rematch": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_touch.md"]
+[file content begin]
+# Realspace 创建空文件或刷新 mtime
+
+注册名：`realspace_touch`
+
+## 参数
+
+path: 文件路径
+
+## 返回
+
+当前文件大小
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `touch` 为 `true`。
+`touch` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "touch": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_tree.md"]
+[file content begin]
+# Realspace 返回嵌套树
+
+注册名：`realspace_tree`
+
+## 参数
+
+path: 文件或目录路径；max_depth: -1 表示无限
+
+## 返回
+
+path / type / size 或 children
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `tree` 为 `true`。
+`tree` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "tree": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_truncate.md"]
+[file content begin]
+# Realspace 调整文件大小
+
+注册名：`realspace_truncate`
+
+## 参数
+
+path: 文件路径；size: 目标字节数
+
+## 返回
+
+最终大小
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `truncate` 为 `true`。
+`truncate` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "truncate": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_write.md"]
+[file content begin]
+# Realspace 写入文件
+
+注册名：`realspace_write`
+
+## 参数
+
+path: 文件路径；content: 文本内容或变量内容
+
+## 返回
+
+写入的字节数
+
+## 白名单
+
+需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `write` 为 `true`。
+`write` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+
+```json
+{
+  "realspace": {
+    "writelist": [
+      {
+        "path": "D:\\Allowed",
+        "write": true
+      }
+    ]
+  }
+}
+```
+
+[file content end]
+
 [file: "./server-docs/docs/tool_calls/built-in/set_prompt.md"]
 [file content begin]
 # Set Prompt Tool
@@ -12569,7 +14791,22 @@ PS: 通常来说，`error` 指的是无执行栈错误，`traceback` 则是有�
     "system_ua": "Repeater AI System", // Repeater AI System User-Agent
     "crawler_name": "Repeater AI Crawler", // Repeater AI System Crawler Name
   },
-  "runtime": "Python 3.11.x (tags/v3.11.x:xxxxxx, xxx  x xxxx, xx:xx:xx) [Platform] on xxx", // Repeater AI System Runtime
+  "platform": {
+    "system": "", // The system/OS name, e.g. 'Linux', 'Windows' or 'Java'.
+    "release": "", // The system's release, e.g. '2.2.0' or 'NT'
+    "version": "", // The system's release version, e.g. '#3 on degas'
+    "machine": "", // The machine type, e.g. 'i386'
+    "processor": "" // The (true) processor name, e.g. 'amdk6'
+  },
+  "runtime": {
+    "version": "Python 3.11.x (tags/v3.11.x:xxxxxx, xxx  x xxxx, xx:xx:xx) [Platform] on xxx", // Repeater AI System Runtime,
+    "implementation": "CPython", // A string identifying the Python implementation.
+    "version": "3.11.x", // The Python version as string 'major.minor.patchlevel'
+    "compiler": "", // A string identifying the compiler used for compiling Python.
+    "build": ["", ""], // A tuple (buildno, builddate) stating the Python build number and date as strings.
+    "branch": "", // a string identifying the Python implementation branch. For CPython this is the SCM branch from which the Python binary was built. If not available, an empty string.
+    "revision": "", // eturns a string identifying the Python implementation revision. For CPython this is the SCM revision from which the Python binary was built. If not available, an empty string.
+  }
 }
 ```
 
@@ -12624,6 +14861,407 @@ PS: 通常来说，`error` 指的是无执行栈错误，`traceback` 则是有�
 ```
 [file content end]
 
+[file: "./server-docs/docs/tool_calls/built-in/variables/dump_variable.md"]
+[file content begin]
+# Dump Variable
+
+把当前用户内存变量表整体序列化，写进该用户的持久化程序数据。
+
+注册名：`dump_variable`（类名 `DumpVariables`，实现见 `core/tool_caller/tools/variables/dump_vars.py`；
+注意类名是复数 `Variables`，注册名是单数 `dump_variable`）
+
+## 参数
+
+无参数，调用时传空对象：
+
+```json
+{}
+```
+
+## 返回
+
+```text
+Variable dumped.
+```
+
+序列化失败时：
+
+```text
+Variables cannot be dumped.
+```
+
+## 写入位置
+
+`ProgramDataManager.load(user_id)` → 覆盖 `ProgramData.variables` → `save(user_id)`。
+只改 `variables` 一个字段，`ProgramData` 的其他字段先读后写，保持原值。
+
+## 行为细节
+
+- 内存里没有该用户的变量表时，按空字典处理，落盘结果是 `"{}"`，同样返回 `Variable dumped.`。
+- 序列化用 `orjson.dumps`，所以**变量值必须 JSON 可序列化**。通过 `set_variable` 指定
+  `encoding` 存进去的 `bytes` 无法序列化，此时整份变量都会 dump 失败并返回
+  `Variables cannot be dumped.`——是整份失败，不是跳过那一个变量，一个坏值会卡住全部落盘。
+- 失败时**不会写盘**，`ProgramData.variables` 保持上一次成功落盘的内容。
+- 序列化在锁内完成，之后才访问 `ProgramDataManager`，锁不会跨越磁盘 I/O。
+- 落盘是**替换**语义：内存删除过的变量会从持久化数据里一并消失。
+
+## 排错：找出导致失败的变量
+
+失败信息不说是哪个变量，但 [`variable_list`](./variable_list.md) 会返回每个变量的类型。
+过滤 `type = "bytes"` 即可定位：
+
+- 来自 `set_variable` 带了 `encoding`；
+- 来自 `workspace_read` 的 `var_content` 没给 `encoding`（此时变量存的是原始 `bytes`）。
+
+删除或用 `set_variable` 不带 `encoding` 重写该变量后再 dump。
+
+## 常见问题
+
+| 现象 | 原因 |
+| --- | --- |
+| `Variables cannot be dumped.` | 变量里存在 `bytes`（`set_variable` 带了 `encoding`）或其他非 JSON 类型；用 `variable_list` 看类型 |
+| 重启后变量没了 | 只调了 `set_variable` 没调 `dump_variable` |
+| `load_variable` 返回 `Invalid variables string.` | 持久化内容不是合法 JSON，通常是外部写坏了 `ProgramData.variables` |
+
+## 前置条件
+
+本工具**默认不开启**。启用时需要在目标环境的 `configs/project_configs/config.json` 里，
+把 `dump_variable` 加入 `tool_calls.registed`，并在 `allowed_tool_calls`
+（或 `tool_calls.allowed_by_default`）中允许。开发环境和用户环境各有一份自己的配置，
+以目标环境的实际配置为准。详见 [Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/variables/get_variable.md"]
+[file content begin]
+# Get Variable
+
+读取当前用户某个变量的值。
+
+注册名：`get_variable`（类名 `GetVariable`，实现见 `core/tool_caller/tools/variables/get_variable.py`）
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `variable_name` | string | 必填 | 要读取的变量名 |
+| `encoding` | string \| null | `null` | 按该编码把变量里的 `bytes` 解码成文本；非 `bytes` 时不能指定 |
+
+```json
+{
+  "variable_name": "readme"
+}
+```
+
+## 返回
+
+- `encoding = null` 且值是 `str` / `bytes`：返回 `repr(值)`。字符串带引号（`'hello'`），
+  `bytes` 形如 `b'...'`。
+- `encoding = null` 且值是其他类型（`dict` / `list` / `int` / `bool` / `None`）：返回 JSON
+  文本，例如 `{"a":1}`、`[1,2]`、`null`，可以直接被解析。
+- `encoding` 不为 `null` 且值是 `bytes`：返回按该编码解码后的文本。
+
+## 错误
+
+| 情况 | 工具返回 |
+| --- | --- |
+| 变量不存在 | `readme is not found.` |
+| 指定了 `encoding` 但值不是 `bytes` | `Tool get_variable error: Cannot decode readme(str).` |
+| `encoding` 不是合法编码名 | `Tool get_variable error: LookupError: unknown encoding: ...` |
+
+值为 `None` 的变量算存在，读出来是 `null`；这一点与 `variable_exists` 一致。
+
+## 前置条件
+
+本工具**默认不开启**。启用时需要在目标环境的 `configs/project_configs/config.json` 里，
+把 `get_variable` 加入 `tool_calls.registed`，并在 `allowed_tool_calls`
+（或 `tool_calls.allowed_by_default`）中允许。开发环境和用户环境各有一份自己的配置，
+以目标环境的实际配置为准。详见 [Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/variables/load_variable.md"]
+[file content begin]
+# Load Variable
+
+把当前用户已持久化的变量读回内存变量表。
+
+注册名：`load_variable`（类名 `LoadVariables`，实现见 `core/tool_caller/tools/variables/load_vars.py`；
+注意类名是复数 `Variables`，注册名是单数 `load_variable`）
+
+## 参数
+
+无参数，调用时传空对象：
+
+```json
+{}
+```
+
+## 返回
+
+```text
+Variable loaded.
+```
+
+失败时：
+
+```text
+Invalid variables string.
+```
+
+```text
+Variables must be a JSON object.
+```
+
+## 数据来源
+
+读取 `ProgramDataManager.load(user_id)` 返回的 `ProgramData.variables` 字段——一个由
+[`dump_variable`](./dump_variable.md) 写入的 JSON 字符串。该字段默认值是空字符串 `""`：
+空串按**空变量表**处理，返回 `Variable loaded.` 并把内存表置为 `{}`，所以从未 dump 过的
+用户调用本工具是正常的，不是配置错误。
+
+## 失败口径
+
+| 情况 | 返回 |
+| --- | --- |
+| `ProgramData.variables` 是空串 `""` / `None` | `Variable loaded.`，内存表置空 |
+| 不是合法 JSON | `Invalid variables string.` |
+| 是合法 JSON 但不是对象（如 `"null"`、`"[1,2]"`、`"3"`） | `Variables must be a JSON object.` |
+
+第三种情况必须拒绝：把非 `dict` 写进 `ToolsCaller.variables[user_id]` 之后，
+`set_variable` 会直接抛 `TypeError`，该用户后续所有变量操作都会坏掉。
+
+## 行为细节
+
+- 解析成功后**整体替换**该用户的内存变量表，不是逐键合并；原来的内存变量会被丢弃。
+- 解析失败时内存变量表保持原样，不会变成空表，也不会被清空。
+- 解析在拿锁之前完成，写回内存时持有 `ToolsCaller.variable_lock`。
+- 读写的是 `branch_id = None` 的主分支程序数据，与其他 `ProgramData` 字段无冲突。
+
+## 典型生命周期
+
+1. `set_variable` 写内存；
+2. `dump_variable` 把内存变量序列化进 `ProgramData.variables` 并保存；
+3. 进程重启后调用 `load_variable` 把数据读回内存。
+
+进程刚启动时内存变量表是空的，本工具不会自动执行。
+
+## 前置条件
+
+本工具**默认不开启**。启用时需要在目标环境的 `configs/project_configs/config.json` 里，
+把 `load_variable` 加入 `tool_calls.registed`，并在 `allowed_tool_calls`
+（或 `tool_calls.allowed_by_default`）中允许。开发环境和用户环境各有一份自己的配置，
+以目标环境的实际配置为准。详见 [Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/variables/remove_variable.md"]
+[file content begin]
+# Remove Variable
+
+从当前用户的变量表中删除一个变量。
+
+注册名：`remove_variable`（类名 `RemoveVariable`，实现见 `core/tool_caller/tools/variables/remove_variable.py`）
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `variable_name` | string | 必填 | 要删除的变量名 |
+
+```json
+{
+  "variable_name": "reply"
+}
+```
+
+## 返回
+
+```text
+Variable removed.
+```
+
+## 说明
+
+- 幂等：变量不存在时不报错，同样返回 `Variable removed.`，只是没有任何变化。
+- 删除后该用户的变量表为空时，内存中对应的用户条目会一并清掉。
+- 只改**内存**，已落盘的副本要靠 `dump_variable` 才会同步；只删内存不 dump 的话，
+  下次 `load_variable` 会把旧值重新载回来。
+- 删除过程持有 `ToolsCaller.variable_lock`。
+
+## 前置条件
+
+本工具**默认不开启**。启用时需要在目标环境的 `configs/project_configs/config.json` 里，
+把 `remove_variable` 加入 `tool_calls.registed`，并在 `allowed_tool_calls`
+（或 `tool_calls.allowed_by_default`）中允许。开发环境和用户环境各有一份自己的配置，
+以目标环境的实际配置为准。详见 [Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/variables/set_variable.md"]
+[file content begin]
+# Set Variable
+
+向当前用户的变量表写入一个变量，同名变量会被覆盖。
+
+注册名：`set_variable`（类名 `SetVariable`，实现见 `core/tool_caller/tools/variables/set_variable.py`）
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `variable_name` | string | 必填 | 变量名 |
+| `content` | string | 必填 | 要写入的内容 |
+| `encoding` | string \| null | `null` | 不为 `null` 时先把 `content` 按该编码转成 `bytes` 再存 |
+
+```json
+{
+  "variable_name": "readme",
+  "content": "hello"
+}
+```
+
+```json
+{
+  "variable_name": "blob",
+  "content": "5L2g5aW9",
+  "encoding": "utf-8"
+}
+```
+
+## 返回
+
+```text
+Set variable finished.
+```
+
+## 说明
+
+- 只写**内存**变量表，进程重启后丢失。要落盘必须再调 `dump_variable`。
+- `encoding` 为 `null` 时存的是 `str`；指定编码时存的是 `bytes`。后者在 `dump_variable` 时
+  无法 JSON 序列化，会导致整份变量都 dump 失败，详见 [Dump Variable](./dump_variable.md)。
+- 同名直接覆盖，不做值比较；写入前想查重请用 `variable_exists`。
+- 写入过程持有 `ToolsCaller.variable_lock`。
+
+## 错误
+
+| 情况 | 工具返回 |
+| --- | --- |
+| `encoding` 不是合法编码名 | `Tool set_variable error: LookupError: unknown encoding: ...` |
+| `content` 无法用该编码编码（如非 ASCII 字符配 `ascii`） | `Tool set_variable error: UnicodeEncodeError: ...` |
+| 缺 `content` 或类型不对 | `Schema validation failed: ...` |
+
+## 前置条件
+
+本工具**默认不开启**。启用时需要在目标环境的 `configs/project_configs/config.json` 里，
+把 `set_variable` 加入 `tool_calls.registed`，并在 `allowed_tool_calls`
+（或 `tool_calls.allowed_by_default`）中允许。开发环境和用户环境各有一份自己的配置，
+以目标环境的实际配置为准。详见 [Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/variables/variable_exists.md"]
+[file content begin]
+# Variable Exists
+
+判断某个变量名是否存在于当前用户的变量表中，用于写入前查重。
+
+注册名：`variable_exists`（类名 `VariableExists`，实现见 `core/tool_caller/tools/variables/variable_exists.py`）
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `variable_name` | string | 必填 | 要检查的变量名 |
+
+```json
+{
+  "variable_name": "reply"
+}
+```
+
+## 返回
+
+文本形式的布尔结论，注意原文是英文：
+
+```text
+Variable 'reply' already exists.
+```
+
+```text
+Variable 'reply' does not exist.
+```
+
+## 说明
+
+- 判断的是**键是否存在**，与值的真假无关。值为 `null`（或任何被判定为假的值）时也算存在，
+  且 [`get_variable`](./get_variable.md) 能把它读成 `null`，两个工具口径一致。
+- 用户没有任何变量时直接返回 `does not exist`，不会报错。
+
+## 前置条件
+
+本工具**默认不开启**。启用时需要在目标环境的 `configs/project_configs/config.json` 里，
+把 `variable_exists` 加入 `tool_calls.registed`，并在 `allowed_tool_calls`
+（或 `tool_calls.allowed_by_default`）中允许。开发环境和用户环境各有一份自己的配置，
+以目标环境的实际配置为准。详见 [Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/variables/variable_list.md"]
+[file content begin]
+# Variable List
+
+列出当前用户在内存变量表中的全部变量名，以及每个值的类型。
+
+注册名：`variable_list`（类名 `VariablesList`，实现见 `core/tool_caller/tools/variables/variables_list.py`）
+
+## 参数
+
+一个参数，用于筛选变量名：
+
+```json
+{
+  "pattern": "^[\\s\\S]*$" // The pattern to match variable names.
+}
+```
+
+## 返回
+
+对象数组，按插入顺序返回，`type` 是该值的 Python 类型名：
+
+```json
+{
+  "readme": "str",
+  "blob": "bytes"
+}
+```
+
+没有变量时返回空数组 `[]`。类型名取自 `type(value).__name__`，所以会出现
+`str`、`bytes`、`dict`、`list`、`int`、`bool`、`NoneType` 等。
+
+## 为什么要看类型
+
+`dump_variable` 遇到 `bytes` 变量会整份失败，只返回 `Variables cannot be dumped.`，
+不说是哪个变量。用本工具过滤 `type = "bytes"` 就能定位到具体变量——这类变量通常来自
+`set_variable` 带了 `encoding`，或 `workspace_read` 的 `var_content` 没给 `encoding`。
+详见 [Dump Variable](./dump_variable.md)。
+
+## 说明
+
+- 只列出**内存中**的变量，是否已 `dump_variable` 持久化不影响结果。
+- 变量按 `runtime.user_id` 隔离，不存在跨用户可见的变量。
+- 只返回名字和类型，不返回值；读值请用 `get_variable`。
+- 读取过程持有 `ToolsCaller.variable_lock`，结果是加锁期间的一致快照。
+
+## 前置条件
+
+本工具**默认不开启**。启用时需要在目标环境的 `configs/project_configs/config.json` 里，
+把 `variable_list` 加入 `tool_calls.registed`，并在 `allowed_tool_calls`
+（或 `tool_calls.allowed_by_default`）中允许。开发环境和用户环境各有一份自己的配置，
+以目标环境的实际配置为准。详见 [Tool Calls 索引](../../index.md)。
+
+[file content end]
+
 [file: "./server-docs/docs/tool_calls/built-in/wait_task.md"]
 [file content begin]
 # Wait Task
@@ -12645,11 +15283,158 @@ PS: 通常来说，`error` 指的是无执行栈错误，`traceback` 则是有�
 
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/workspace_delete.md"]
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_append.md"]
+[file content begin]
+# Workspace Append
+
+向 Data Server 虚拟工作区文件追加字节；文件不存在时自动创建。
+
+注册名：`workspace_append`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 目标文件路径 |
+| `data` | string | 必填 | 要追加的 Base64 文本 |
+
+```json
+{
+  "path": "logs/app.log",
+  "data": "aGVsbG8K"
+}
+```
+
+## 返回
+
+追加后的文件大小（字节），作为十进制文本返回：
+
+```text
+6
+```
+
+## 错误
+
+以下情况会返回文本：
+
+```text
+Tool workspace_append error: ...
+```
+
+- 目标是目录；
+- 父路径是文件；
+- `data` 不是合法 Base64；
+- Data Server 无法连接或请求超时。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_append`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_copy.md"]
+[file content begin]
+# Workspace Copy
+
+复制 Data Server 虚拟工作区中的文件或目录。目录会被递归克隆，每个文件都分配新的文件 ID
+并复制一份 payload；源文件和目录保持不变。
+
+注册名：`workspace_copy`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 当前虚拟路径，例如 `docs` |
+| `destination` | string | 必填 | 目标虚拟路径（包含新名称，不是目标目录），例如 `backup/docs` |
+
+```json
+{
+  "path": "docs",
+  "destination": "backup/docs"
+}
+```
+
+## 返回
+
+复制结果，JSON 对象：
+
+```json
+{
+  "source": "docs",
+  "destination": "backup/docs",
+  "copied_files": 12,
+  "copied_dirs": 3
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `source` / `destination` | 规范化后的源路径和目标路径 |
+| `copied_files` | 复制出的文件数 |
+| `copied_dirs` | 新建的目录节点数；复制目录时包含目标目录本身，复制单个文件时为 `0` |
+
+## 错误
+
+以下情况会返回文本：
+
+```text
+Tool workspace_copy error: ...
+```
+
+- `path` 为空（工作区根目录）或 `destination` 为空（服务器 403）；
+- 源路径不存在（服务器 404）；
+- `destination` 已存在（服务器 409），包括 `destination` 与 `path` 相同；
+- `destination` 的某个已存在父级是文件（服务器 400）；
+- 把目录复制到它自己的子目录下（服务器 403）；
+- Data Server 无法连接或请求超时。
+
+## 说明
+
+- 复制目录会递归复制所有后代，源文件内容不变；
+- 每个新文件的 ID 与源文件不同，payload 是独立副本；
+- `destination` 的父目录不存在时会自动创建；
+- 目标已存在时不会覆盖，也不会与已有目录合并；
+- payload 复制失败时不会改动索引，已经写出的半成品 payload 会被清理。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_copy`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_copy_range.md"]
+[file content begin]
+# Workspace Copy Range
+
+把源文件的一段字节复制成新文件。
+
+注册名：`workspace_copy_range`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 源文件路径 |
+| `destination` | string | 必填 | 新文件路径 |
+| `start` | integer | 必填 | 起始偏移，`>= 0` |
+| `end` | integer | 必填 | 结束偏移（不含），`>= start` |
+
+返回 JSON：`{"source","destination","size"}`。
+
+目标必须不存在；源不存在 404、目标已存在 409、区间非法 400。
+
+前置条件：`data_server.base_url` 指向运行中的 Data Server，`tool_calls.registed` 包含 `workspace_copy_range`。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_delete.md"]
 [file content begin]
 # Workspace Delete
 
-删除 Data Server 虚拟工作区中的文件或空目录。
+删除 Data Server 虚拟工作区中的文件或目录。
 
 注册名：`workspace_delete`
 
@@ -12658,10 +15443,12 @@ PS: 通常来说，`error` 指的是无执行栈错误，`traceback` 则是有�
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `path` | string | 必填 | 要删除的虚拟文件或目录路径 |
+| `recursive` | boolean | `false` | 删除非空目录时必须设为 `true`，会连同所有子项一起删除 |
 
 ```json
 {
-  "path": "docs/readme.md"
+  "path": "docs",
+  "recursive": true
 }
 ```
 
@@ -12671,13 +15458,13 @@ PS: 通常来说，`error` 指的是无执行栈错误，`traceback` 则是有�
 
 ```json
 {
-  "deleted_files": 1,
-  "deleted_dirs": 0
+  "deleted_files": 12,
+  "deleted_dirs": 3
 }
 ```
 
-`deleted_files` 是删除的文件数，`deleted_dirs` 是删除的目录数
-（删除文件时为 0，删除空目录时为 1）。
+`deleted_files` 是删除的文件数，`deleted_dirs` 是删除的目录数。
+递归删除时，两者都包含所有后代，目录数还包含目标目录本身。
 
 ## 错误
 
@@ -12689,24 +15476,412 @@ Tool workspace_delete error: ...
 
 - 路径不存在（服务器 404）；
 - `path` 为空（客户端直接拒绝；直接调用 API 时服务器对根目录返回 403）；
-- 目标是非空目录（服务器 409）；
-- Data Server 未启动或请求超时。
+- 非空目录且 `recursive = false`（服务器 409）；
+- Data Server 无法连接或请求超时。
 
 ## 说明
 
-当前工具只暴露 `path`，**没有 `recursive` 参数**，因此只能删除文件或空目录。
-需要递归删除时，要么先逐个删除子项，要么扩展本工具的参数后调用
-`DataClient.delete(path, recursive=True)`。
+- `recursive = false` 只能删除文件或空目录；
+- `recursive = true` 会删除目标目录及其下所有文件和子目录；
+- 删除会同时移除索引节点和对应的数据文件。
 
 ## 前置条件
 
 `configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
 并且 `tool_calls.registed` 包含 `workspace_delete`。详见
-[Tool Calls 索引](../index.md)。
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/workspace_info.md"]
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_du.md"]
+[file content begin]
+# Workspace Du
+
+统计工作区路径的总字节数、文件数和目录数。
+
+注册名：`workspace_du`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 文件或目录路径；根目录传空字符串 |
+
+返回 JSON：`{"path","size","files","dirs"}`。`dirs` 包含目标目录自身；文件为 `files=1, dirs=0`。
+
+前置条件：`data_server.base_url` 指向运行中的 Data Server，`tool_calls.registed` 包含 `workspace_du`。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_edit.md"]
+[file content begin]
+# Workspace Edit
+
+替换 Data Server 虚拟工作区文件的字节区间。
+
+注册名：`workspace_edit`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径 |
+| `data` | string | 必填 | 替换内容的 Base64 文本 |
+| `start` | integer | 必填 | 区间起始偏移，`>= 0` |
+| `end` | integer | 必填 | 区间结束偏移（不含），`>= start` |
+
+```json
+{
+  "path": "docs/a.bin",
+  "start": 2,
+  "end": 5,
+  "data": "cmVwbGFjZW1lbnQ="
+}
+```
+
+## 返回
+
+编辑后的文件大小，作为十进制文本返回：
+
+```text
+12
+```
+
+## 说明
+
+- 区间是 `[start, end)`；
+- `start == end` 表示插入；
+- `data` 为空表示删除该区间；
+- 编辑会分配新 payload ID，索引更新成功后才删除旧 payload。
+
+## 错误
+
+以下情况会返回文本：
+
+```text
+Tool workspace_edit error: ...
+```
+
+- 文件不存在（404）；
+- 目标是目录（400）；
+- 区间非法或越界（400）；
+- Base64 非法（400）；
+- Data Server 无法连接或请求超时。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_edit`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_edit_text.md"]
+[file content begin]
+# Workspace Edit Text
+
+同时支持字符偏移、行列，或两者同时提供并校验一致。
+
+注册名：`workspace_edit_text`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径 |
+| `replacement` | string | 必填 | 替换文本；空字符串表示删除 |
+| `start_char` | integer | `null` | 0 开始字符偏移 |
+| `end_char` | integer | `null` | 结束字符偏移（不含）；null 表示 `start_char` |
+| `start_line` | integer | `null` | 1 开始行号 |
+| `start_column` | integer | `1` | 1 开始列号 |
+| `end_line` | integer | `null` | 结束行号；null 表示 `start_line` |
+| `end_column` | integer | `null` | 结束列号（不含） |
+| `encoding` | string | `utf-8` | 读写编码 |
+
+至少提供 `start_char` 或 `start_line` 之一。两者都提供时，会先分别换算成字符偏移，不一致直接报错。
+
+## 返回
+
+`mode` 为 `char` / `line` / `both`，并返回 `start_char`、`end_char`、起止行列、`replaced_chars`、`char_count`、`line_count`、`size` 和更新后的 `metadata`。
+
+纯客户端：读取全文后在本地拼接，再调用现有 `write_file` 整体写回。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_edit_text_by_char.md"]
+[file content begin]
+# Workspace Edit Text By Char
+
+按绝对字符偏移替换文本。
+
+注册名：`workspace_edit_text_by_char`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径 |
+| `replacement` | string | 必填 | 替换文本；空字符串删除 |
+| `start` | integer | 必填 | 0 开始字符偏移 |
+| `end` | integer | `null` | 结束偏移（不含）；null 表示 `start` |
+| `encoding` | string | `utf-8` | 读写编码 |
+
+返回 `mode="char"`、起止字符偏移、换算后的行列和元数据。
+
+```python
+workspace_edit_text_by_char(
+    path="docs/a.txt",
+    replacement="TWO",
+    start=4,
+    end=7
+)
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_edit_text_by_line.md"]
+[file content begin]
+# Workspace Edit Text By Line
+
+按 1 开始的行列替换文本。
+
+注册名：`workspace_edit_text_by_line`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径 |
+| `replacement` | string | 必填 | 替换文本；空字符串删除 |
+| `start_line` | integer | `1` | 起始行 |
+| `start_column` | integer | `1` | 起始列 |
+| `end_line` | integer | `null` | 结束行；null 表示 `start_line` |
+| `end_column` | integer | `null` | 结束列（不含） |
+| `encoding` | string | `utf-8` | 读写编码 |
+
+`column` 可为行内容长度 + 1，表示换行符之前；`line = 行数 + 1, column = 1` 表示 EOF。
+
+返回 `mode="line"`、起止行列、换算后的字符偏移和元数据。
+
+```python
+workspace_edit_text_by_line(
+    path="docs/a.txt",
+    replacement="TWO",
+    start_line=2,
+    start_column=1,
+    end_line=2,
+    end_column=4
+)
+```
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_edit_text_regex.md"]
+[file content begin]
+# Workspace Edit Text Regex
+
+用正则扫描整段文本，替换后整体写回。找不到匹配会直接报错，不会意外写回原文件。
+
+注册名：`workspace_edit_text_regex`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径 |
+| `pattern` | string | 必填 | 正则表达式 |
+| `replacement` | string | 必填 | `re.sub` 替换文本，支持 `\1` 反向引用 |
+| `count` | integer | `1` | 替换次数；`0` 表示全部 |
+| `ignore_case` | bool | `false` | 忽略大小写 |
+| `multiline` | bool | `false` | `^` / `$` 匹配行边界 |
+| `dotall` | bool | `false` | `.` 匹配换行 |
+| `encoding` | string | `utf-8` | 读写编码 |
+
+## 行为
+
+1. 读取全文；
+2. `re.finditer` 扫描；
+3. 没有匹配 → `ValueError("regular expression did not match the file")`；
+4. 有匹配 → `re.sub` 替换，整体写回；
+5. 返回替换数量、每个匹配的原始位置和行列。
+
+## 返回
+
+```json
+{
+  "path": "docs/a.txt",
+  "pattern": "two",
+  "replacement": "TWO",
+  "requested_count": 1,
+  "replaced": 1,
+  "matches": [
+    {
+      "start": 4,
+      "end": 7,
+      "text": "two",
+      "start_line": 2,
+      "start_column": 1,
+      "end_line": 2,
+      "end_column": 4
+    }
+  ],
+  "char_count": 14,
+  "line_count": 4,
+  "size": 14
+}
+```
+
+`matches` 记录的是替换前的位置；`count` 大于实际匹配数时只替换实际匹配。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_exists.md"]
+[file content begin]
+# Workspace Exists
+
+检查 Data Server 虚拟工作区中某个路径是否存在。
+
+注册名：`workspace_exists`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 要检查的虚拟路径 |
+
+```json
+{
+  "path": "docs/readme.md"
+}
+```
+
+## 返回
+
+布尔值，作为文本返回：
+
+```text
+true
+```
+
+或：
+
+```text
+false
+```
+
+## 错误
+
+Data Server 无法连接或请求超时等情况，工具会返回文本：
+
+```text
+Tool workspace_exists error: ...
+```
+
+## 说明
+
+只判断路径是否存在，不读取文件内容，也不会因为路径不存在而报错。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_exists`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_get_url.md"]
+[file content begin]
+# Workspace Get Url
+
+返回工作区文件的读取 URL。
+
+注册名：`workspace_get_url`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 文件路径 |
+
+返回形如 `http://<data-server>/operations/read/<path>` 的 URL 文本，不读取文件内容。
+
+前置条件：`data_server.base_url` 指向运行中的 Data Server，`tool_calls.registed` 包含 `workspace_get_url`。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_glob.md"]
+[file content begin]
+# Workspace Glob
+
+在 Data Server 虚拟工作区中按 glob 模式扫描路径。
+
+注册名：`workspace_glob`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | `""` | 扫描的起始目录；空字符串表示工作区根目录 |
+| `pattern` | string | 必填 | glob 模式，例如 `*.md`、`sub/*.md`、`**/*.md` |
+| `recursive` | boolean | `false` | 为 `true` 时在 `path` 下任意深度匹配，等价于 `**/<pattern>` |
+
+```json
+{
+  "path": "docs",
+  "pattern": "*.md",
+  "recursive": true
+}
+```
+
+匹配规则：
+
+- `*` / `?` / `[...]` 只匹配单个路径段；
+- `**` 可以跨任意层目录；
+- 裸模式（不含 `/` 和 `**`）只匹配起始目录的直接子项；
+- `recursive = true` 时自动按 `**/<pattern>` 递归匹配。
+
+## 返回
+
+完整虚拟路径的 JSON 数组，文件和目录都可能包含：
+
+```json
+[
+  "docs/a.md",
+  "docs/sub/c.md"
+]
+```
+
+## 错误
+
+起始路径不存在、起始路径是文件、`pattern` 为空、Data Server 无法连接或请求超时等情况，
+工具会返回文本：
+
+```text
+Tool workspace_glob error: ...
+```
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_glob`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_hash.md"]
+[file content begin]
+# Workspace Hash
+
+计算工作区文件的 SHA-256 摘要。
+
+注册名：`workspace_hash`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 文件路径 |
+| `algorithm` | string | `sha256` | 目前只支持 SHA-256 |
+
+返回 JSON：`{"algorithm","digest","size"}`。
+
+错误：不支持的算法 400、文件不存在 404、目录 400。
+
+前置条件：`data_server.base_url` 指向运行中的 Data Server，`tool_calls.registed` 包含 `workspace_hash`。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_info.md"]
 [file content begin]
 # Workspace Info
 
@@ -12760,15 +15935,124 @@ Tool workspace_info error: ...
 
 `configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
 并且 `tool_calls.registed` 包含 `workspace_info`。详见
-[Tool Calls 索引](../index.md)。
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/workspace_list.md"]
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_is_dir.md"]
+[file content begin]
+# Workspace Is Dir
+
+判断 Data Server 虚拟工作区中的路径是不是目录。
+
+注册名：`workspace_is_dir`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 要判断的虚拟路径 |
+
+```json
+{
+  "path": "docs"
+}
+```
+
+## 返回
+
+布尔值，作为文本返回：
+
+```text
+true
+```
+
+或：
+
+```text
+false
+```
+
+## 说明
+
+路径不存在、路径是文件都返回 `false`，不会报错；只做类型判断，不读取内容。
+根路径 `""` 属于目录，因此 `/workspace/is_dir/` 返回 `true`。
+
+## 错误
+
+Data Server 无法连接或请求超时等情况，工具会返回文本：
+
+```text
+Tool workspace_is_dir error: ...
+```
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_is_dir`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_is_file.md"]
+[file content begin]
+# Workspace Is File
+
+判断 Data Server 虚拟工作区中的路径是不是文件。
+
+注册名：`workspace_is_file`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 要判断的虚拟路径 |
+
+```json
+{
+  "path": "docs/readme.md"
+}
+```
+
+## 返回
+
+布尔值，作为文本返回：
+
+```text
+true
+```
+
+或：
+
+```text
+false
+```
+
+## 说明
+
+路径不存在、路径是目录都返回 `false`，不会报错；只做类型判断，不读取内容。
+
+## 错误
+
+Data Server 无法连接或请求超时等情况，工具会返回文本：
+
+```text
+Tool workspace_is_file error: ...
+```
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_is_file`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_list.md"]
 [file content begin]
 # Workspace List
 
-列出 Data Server 虚拟工作区中某个目录的直接子项名称。
+列出 Data Server 虚拟工作区中某个目录的子项路径。
 
 注册名：`workspace_list`
 
@@ -12777,37 +16061,50 @@ Tool workspace_info error: ...
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `path` | string | 必填 | 虚拟目录路径；根目录传空字符串 `""` |
+| `recursive` | boolean | `false` | 为 `true` 时递归列出所有后代路径，否则只列直接子项 |
+
+直接子项：
 
 ```json
 {
-  "path": "docs"
+  "path": "docs",
+  "recursive": false
 }
 ```
 
-根目录：
+递归：
 
 ```json
 {
-  "path": ""
+  "path": "docs",
+  "recursive": true
 }
 ```
 
 ## 返回
 
-子项名称的 JSON 数组，按索引中的顺序返回：
+完整虚拟路径的 JSON 数组，文件和目录都包含：
 
 ```json
 [
-  "readme.md",
-  "images"
+  "docs/a.md",
+  "docs/sub"
 ]
 ```
 
-返回值只包含直接子项，不会递归展开。
+`recursive = true` 时会展开到所有后代：
+
+```json
+[
+  "docs/a.md",
+  "docs/sub",
+  "docs/sub/c.md"
+]
+```
 
 ## 错误
 
-路径不存在、路径是文件、Data Server 未启动或请求超时等情况，工具会返回文本：
+路径不存在、路径是文件、Data Server 无法连接或请求超时等情况，工具会返回文本：
 
 ```text
 Tool workspace_list error: ...
@@ -12817,11 +16114,135 @@ Tool workspace_list error: ...
 
 `configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
 并且 `tool_calls.registed` 包含 `workspace_list`。详见
-[Tool Calls 索引](../index.md)。
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/workspace_read.md"]
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_mkdir.md"]
+[file content begin]
+# Workspace Mkdir
+
+在 Data Server 的虚拟工作区中创建目录；缺失的中间目录会被一并创建。
+
+注册名：`workspace_mkdir`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 要创建的虚拟目录路径，例如 `docs/notes` |
+
+```json
+{
+  "path": "docs/notes"
+}
+```
+
+## 返回
+
+创建成功时返回规范化后的虚拟路径字符串，作为文本返回：
+
+```text
+docs/notes
+```
+
+规范化会去掉首尾的 `/` 和空路径段，所以传入 `"/docs//notes/"` 同样返回 `docs/notes`。
+
+## 错误
+
+以下情况会返回文本：
+
+```text
+Tool workspace_mkdir error: ...
+```
+
+- `path` 为空或只包含 `/`（客户端直接拒绝）；
+- 目标路径已存在，无论它是文件还是目录（服务器 409）；
+- 路径中某个已存在的父级是文件（服务器 400）；
+- Data Server 无法连接或请求超时。
+
+## 说明
+
+- 缺失的中间目录会自动创建，不需要逐级调用；
+- 目标已存在时不会覆盖，也不会返回成功，而是走上面的错误路径；
+- 新建的目录节点会写回 `index.json`，重启服务后仍可读取。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_mkdir`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_move.md"]
+[file content begin]
+# Workspace Move
+
+移动或重命名 Data Server 虚拟工作区中的文件或目录。只调整索引节点，文件 ID 和 payload 保持不变。
+
+注册名：`workspace_move`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 当前虚拟路径，例如 `docs/readme.md` |
+| `destination` | string | 必填 | 目标虚拟路径（包含新名称，不是目标目录），例如 `docs/archive/readme.md` |
+
+```json
+{
+  "path": "docs/readme.md",
+  "destination": "docs/archive/readme.md"
+}
+```
+
+## 返回
+
+移动结果，JSON 对象：
+
+```json
+{
+  "source": "docs/readme.md",
+  "destination": "docs/archive/readme.md"
+}
+```
+
+`source` 和 `destination` 都是规范化后的虚拟路径。移动到与源相同的路径时不做任何改动，
+仍返回这两个路径。
+
+## 错误
+
+以下情况会返回文本：
+
+```text
+Tool workspace_move error: ...
+```
+
+- `path` 为空（工作区根目录）或 `destination` 为空（服务器 403）；
+- 源路径不存在（服务器 404）；
+- `destination` 已存在（服务器 409）；
+- `destination` 的某个已存在父级是文件（服务器 400）；
+- 把目录移动到它自己的子目录下（服务器 403）；
+- Data Server 无法连接或请求超时。
+
+## 说明
+
+- 同父目录内换名就是重命名；
+- 移动目录会连同整棵子树一起移动，文件 ID 与 payload 不变；
+- `destination` 的父目录不存在时会自动创建；
+- 目标已存在时不会覆盖；
+- 实际发生移动后会写回 `index.json` 持久化索引。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_move`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_read.md"]
 [file content begin]
 # Workspace Read
 
@@ -12834,19 +16255,85 @@ Tool workspace_list error: ...
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `path` | string | 必填 | 虚拟文件路径，相对于 Data Server 的 `base_path`，例如 `docs/readme.md` |
-| `base64_encode` | boolean | `false` | 是否把原始字节做 Base64 编码后返回 |
+| `content` | object | 必填 | 取回方式，二选一：`content`（直接返回文本）或 `var_content`（存进变量） |
+| `offset` | integer \| null | `null` | 可选，从 0 开始的字节偏移；`null` 从文件开头读 |
+| `length` | integer \| null | `null` | 可选，读取字节数；`null` 读到 EOF |
+
+`offset` / `length` 作用于**原始字节**，在解码或 Base64 编码之前完成。
+例如只读取前 1 KiB：
 
 ```json
 {
-  "path": "docs/readme.md",
-  "base64_encode": false
+  "path": "docs/big.bin",
+  "offset": 0,
+  "length": 1024,
+  "content": {
+    "type": "content",
+    "base64_encode": true,
+    "encoding": "utf-8"
+  }
 }
 ```
 
+`content` 分支：
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `base64_encode` | boolean | `false` | 是否把原始字节做 Base64 编码后返回 |
+| `encoding` | string | `utf-8` | 解码文件内容用的编码 |
+
+`var_content` 分支：
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `var_name` | string | 必填 | 接收文件内容的变量名 |
+| `encoding` | string \| null | `null` | 解码文件内容用的编码；`null` 表示变量直接存原始 `bytes` |
+| `base64_encode` | boolean | `false` | 是否先做 Base64 编码再存进变量 |
+
+写入变量：
+```json
+{
+  "path": "docs/readme.md",
+  "content": {
+    "type": "var_content",
+    "var_name": "readme",
+    "encoding": null,
+    "base64_encode": false
+  }
+}
+```
+
+直接读取：
+```json
+{
+  "path": "docs/readme.md",
+  "content": {
+    "type": "content",
+    "base64_encode": false,
+    "encoding": "utf-8"
+  }
+}
+```
+
+## 变量里存成什么类型
+
+| 参数组合 | 变量类型 |
+| --- | --- |
+| `encoding = null`、`base64_encode = false` | `bytes`（原始字节；**无法被 `dump_variable` 持久化**） |
+| `encoding` 有值、`base64_encode = false` | `str`（按该编码解码后的文本） |
+| `base64_encode = true` | `str`（Base64 文本；`encoding` 缺省按 `utf-8` 解码 Base64 文本本身，不影响文件字节） |
+
+想让它能落盘，就别用 `encoding = null`；这条路径上存进去的 `bytes` 会让整份变量 dump 失败，
+详见 [Dump Variable](../variables/dump_variable.md)。
+
 ## 返回
 
-- `base64_encode = false`：UTF-8 文本内容。
-- `base64_encode = true`：Base64 字符串，适合图片、压缩包等二进制文件。
+- `content`：文件内容，直接作为文本返回。
+- `var_content`：不返回文件内容，返回一行确认信息，括号里是变量的类型：
+
+```text
+Written to variable readme(str).
+```
 
 ## 错误
 
@@ -12856,17 +16343,257 @@ Tool workspace_list error: ...
 Tool workspace_read error: ...
 ```
 
-读取非 UTF-8 的二进制文件时请设置 `base64_encode = true`；否则 UTF-8 解码失败也会走上面的错误路径。
+读取非 UTF-8 的二进制文件时，用 `base64_encode = true`（得到可落盘的 Base64 文本），
+或 `var_content` + `encoding = null`（得到原始 `bytes`，但不可落盘）；否则 UTF-8 解码失败
+也会走上面的错误路径。
 
 ## 前置条件
 
 `configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
 并且 `tool_calls.registed` 包含 `workspace_read`。详见
-[Tool Calls 索引](../index.md)。
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/workspace_write.md"]
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_read_text.md"]
+[file content begin]
+# Workspace Read Text
+
+读取文本文件，并在客户端完成分行、行号和字符偏移计算。
+
+注册名：`workspace_read_text`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径 |
+| `encoding` | string | `utf-8` | 解码编码 |
+
+## 返回
+
+```json
+{
+  "content": "one\ntwo\n",
+  "numbered_content": "   1 | one\n   2 | two\n",
+  "lines": [
+    {
+      "number": 1,
+      "start": 0,
+      "end": 3,
+      "raw_end": 4,
+      "text": "one",
+      "ending": "\n"
+    }
+  ],
+  "metadata": {
+    "path": "docs/a.txt",
+    "encoding": "utf-8",
+    "byte_size": 8,
+    "char_count": 8,
+    "line_count": 2,
+    "newline": "\n",
+    "st_mtime": 0.0,
+    "st_mode": "0o100644"
+  }
+}
+```
+
+- 行号从 1 开始；
+- `start` / `end` / `raw_end` 是整段文本中的字符偏移，`end` 不含换行符；
+- 分行、行号和元数据都在客户端算，不调用新的服务端接口。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_rematch.md"]
+[file content begin]
+# Workspace Rematch
+
+用正则表达式匹配 Data Server 虚拟工作区中的单条路径。
+
+注册名：`workspace_rematch`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 要匹配的虚拟路径 |
+| `pattern` | string | 必填 | Python 正则表达式，使用 `re.match` 从路径开头匹配 |
+
+```json
+{
+  "path": "docs/readme.md",
+  "pattern": ".*\\.md$"
+}
+```
+
+## 返回
+
+布尔值，作为文本返回：
+
+```text
+true
+```
+
+或：
+
+```text
+false
+```
+
+## 错误
+
+`pattern` 为空、正则表达式非法、Data Server 无法连接或请求超时等情况，
+工具会返回文本：
+
+```text
+Tool workspace_rematch error: ...
+```
+
+## 说明
+
+只做字符串匹配，**不检查路径是否真实存在**；要判断存在性请用 `workspace_exists`。
+因为使用 `re.match`，模式从路径开头匹配；要匹配后缀可以写成 `.*\.md$`。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_rematch`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_touch.md"]
+[file content begin]
+# Workspace Touch
+
+创建工作区空文件，或刷新已有文件的修改时间。
+
+注册名：`workspace_touch`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径 |
+
+```json
+{
+  "path": "docs/new.bin"
+}
+```
+
+## 返回
+
+当前文件大小，作为十进制文本返回：
+
+```text
+0
+```
+
+## 说明
+
+- 文件不存在时创建空文件（自动补齐父目录）；
+- 文件已存在时**不清空内容**，只刷新 mtime；
+- 目标是目录时返回错误。
+
+## 错误
+
+以下情况会返回文本：
+
+```text
+Tool workspace_touch error: ...
+```
+
+- 目标是目录（400）；
+- 父路径是文件（400）；
+- Data Server 无法连接或请求超时。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_touch`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_tree.md"]
+[file content begin]
+# Workspace Tree
+
+返回工作区路径的嵌套树。
+
+注册名：`workspace_tree`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 文件或目录路径；根目录传空字符串 |
+| `max_depth` | integer | `-1` | `-1` 无限，`0` 只返回根节点 |
+
+节点字段：文件 `{"path","type":"file","size"}`；目录 `{"path","type":"directory","children":[...]}`。
+
+前置条件：`data_server.base_url` 指向运行中的 Data Server，`tool_calls.registed` 包含 `workspace_tree`。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_truncate.md"]
+[file content begin]
+# Workspace Truncate
+
+把已有 Data Server 虚拟工作区文件调整为指定字节数。
+
+注册名：`workspace_truncate`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 虚拟文件路径 |
+| `size` | integer | 必填 | 目标字节数，必须 `>= 0` |
+
+```json
+{
+  "path": "docs/a.bin",
+  "size": 1024
+}
+```
+
+## 返回
+
+调整后的文件大小，作为十进制文本返回：
+
+```text
+1024
+```
+
+## 说明
+
+- 缩短会截断尾部；
+- 扩大用零字节补齐；
+- 文件必须已存在（不存在返回 404）。
+
+## 错误
+
+以下情况会返回文本：
+
+```text
+Tool workspace_truncate error: ...
+```
+
+- 文件不存在（404）；
+- 目标是目录（400）；
+- `size` 为负数（400）；
+- Data Server 无法连接或请求超时。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_truncate`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_write.md"]
 [file content begin]
 # Workspace Write
 
@@ -12879,14 +16606,64 @@ Tool workspace_read error: ...
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `path` | string | 必填 | 虚拟文件路径，例如 `docs/readme.md` |
-| `content` | string | 必填 | 要写入的文本，按 UTF-8 编码后发送 |
+| `content` | object | 必填 | 写入方式，二选一：`content`（直接给文本）或 `var_content`（从变量取） |
 
+`content` 分支：
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `content` | string | 必填 | 要写入的文本 |
+| `encoding` | string | `utf-8` | 把文本编码成字节用的编码 |
+
+`var_content` 分支：
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `var_name` | string | 必填 | 来源变量名 |
+| `encoding` | string \| null | `null` | 变量是 `str` 时用这个编码转成字节；`null` 按 `utf-8` 处理 |
+| `base64_encode` | boolean | `false` | 变量里是 Base64 文本，写入前先解码成原始字节 |
+
+从变量读取并写入：
 ```json
 {
   "path": "docs/readme.md",
-  "content": "hello world"
+  "content": {
+    "type": "var_content",
+    "var_name": "readme",
+    "encoding": null,
+    "base64_encode": false
+  }
 }
 ```
+
+直接写入：
+```json
+{
+  "path": "docs/readme.md",
+  "content": {
+    "type": "content",
+    "content": "hello world",
+    "base64_encode": false,
+    "encoding": "utf-8"
+  }
+}
+```
+
+## 从变量写入时取什么字节
+
+| 变量类型 / 参数 | 实际写入文件的内容 |
+| --- | --- |
+| 变量是 `bytes`、`base64_encode = false` | 这些原始字节 |
+| 变量是 `str`、`base64_encode = false` | `变量.encode(encoding)`，`encoding` 缺省 `utf-8` |
+| `base64_encode = true` | 先把变量文本按 Base64 解码，再写解码后的字节 |
+
+变量不存在时不会写信内容，返回：
+
+```text
+Tool workspace_write error: 'Variable readme not found'
+```
+
+`base64_encode = true` 但内容不是合法 Base64 时同样直接报错，不会写入半截数据。
 
 ## 返回
 
@@ -12907,14 +16684,17 @@ Tool workspace_write error: ...
 ## 说明
 
 - 同名文件会被覆盖，内容以本次写入为准。
-- 只能写文本；二进制内容需要先转成 Base64 再由其他工具处理。
+- 二进制内容建议走 `workspace_read`（`base64_encode = true`）→ `workspace_write`
+  （`base64_encode = true`）这条往返路径，Base64 文本是可持久化的 `str`。
+- `workspace_read` 用 `encoding = null` 存进变量的原始 `bytes` 也能被写入，但这类变量
+  无法被 `dump_variable` 持久化，详见 [Dump Variable](../variables/dump_variable.md)。
 - 新建节点时服务器会把索引写回 `index.json`，重启服务后仍可读取。
 
 ## 前置条件
 
 `configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
 并且 `tool_calls.registed` 包含 `workspace_write`。详见
-[Tool Calls 索引](../index.md)。
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
@@ -12935,28 +16715,96 @@ Tool workspace_write error: ...
 7. [token_count](./built-in/token_count.md)
 8. [Metaso](./built-in/metaso.md)
 9. [System Info](./built-in/system_info.md)
-10. [Get Horizontal Ids](./built-in/get_horizontal_ids.md)
-11. [Horizontal Access](./built-in/horizontal_access.md)
-12. [Delete Horizontal Context](./built-in/delete_horizontal_context.md)
+10. [Get Horizontal Ids](./built-in/horizontal_access/get_horizontal_ids.md)
+11. [Horizontal Access](./built-in/horizontal_access/horizontal_access.md)
+12. [Delete Horizontal Context](./built-in/horizontal_access/delete_horizontal_context.md)
 13. [Starlark](./built-in/starlark.md)
 14. [Generate Image](./built-in/generate_image.md)
-15. [Get Dispatch Bots](./built-in/get_dispatch_bots.md)
-16. [Dispatch Trigger](./built-in/dispatch_trigger.md)
-17. [Dispatch Ask Questions](./built-in/dispatch_ask_questions.md)
+15. [Get Dispatch Bots](./built-in/dispatch_trigger/get_dispatch_bots.md)
+16. [Dispatch Trigger](./built-in/dispatch_trigger/dispatch_trigger.md)
+17. [Dispatch Ask Questions](./built-in/dispatch_trigger/dispatch_ask_questions.md)
 18. [Url to Image](./built-in/url_to_image.md)
 19. [List Task](./built-in/list_task.md)
 20. [Bypass](./built-in/bypass.md)
 21. [Wait Task](./built-in/wait_task.md)
-22. [Workspace Read](./built-in/workspace_read.md)
-23. [Workspace Write](./built-in/workspace_write.md)
-24. [Workspace Delete](./built-in/workspace_delete.md)
-25. [Workspace List](./built-in/workspace_list.md)
-26. [Workspace Info](./built-in/workspace_info.md)
+22. [Workspace Read](./built-in/workspace/workspace_read.md)
+23. [Workspace Read Text](./built-in/workspace/workspace_read_text.md)
+24. [Workspace Write](./built-in/workspace/workspace_write.md)
+25. [Workspace Delete](./built-in/workspace/workspace_delete.md)
+26. [Workspace List](./built-in/workspace/workspace_list.md)
+27. [Workspace Info](./built-in/workspace/workspace_info.md)
+28. [Workspace Exists](./built-in/workspace/workspace_exists.md)
+29. [Workspace Glob](./built-in/workspace/workspace_glob.md)
+30. [Workspace Rematch](./built-in/workspace/workspace_rematch.md)
+31. [Workspace Mkdir](./built-in/workspace/workspace_mkdir.md)
+32. [Workspace Move](./built-in/workspace/workspace_move.md)
+33. [Workspace Copy](./built-in/workspace/workspace_copy.md)
+34. [Workspace Is File](./built-in/workspace/workspace_is_file.md)
+35. [Workspace Is Dir](./built-in/workspace/workspace_is_dir.md)
+36. [Workspace Append](./built-in/workspace/workspace_append.md)
+37. [Workspace Truncate](./built-in/workspace/workspace_truncate.md)
+38. [Workspace Touch](./built-in/workspace/workspace_touch.md)
+39. [Workspace Edit](./built-in/workspace/workspace_edit.md)
+40. [Workspace Edit Text](./built-in/workspace/workspace_edit_text.md)
+41. [Workspace Edit Text By Char](./built-in/workspace/workspace_edit_text_by_char.md)
+42. [Workspace Edit Text By Line](./built-in/workspace/workspace_edit_text_by_line.md)
+43. [Workspace Edit Text Regex](./built-in/workspace/workspace_edit_text_regex.md)
+44. [Workspace Hash](./built-in/workspace/workspace_hash.md)
+45. [Workspace Du](./built-in/workspace/workspace_du.md)
+46. [Workspace Tree](./built-in/workspace/workspace_tree.md)
+47. [Workspace Copy Range](./built-in/workspace/workspace_copy_range.md)
+48. [Workspace Get Url](./built-in/workspace/workspace_get_url.md)
+49. [Realspace Read](./built-in/realspace/realspace_read.md)
+50. [Realspace Write](./built-in/realspace/realspace_write.md)
+51. [Realspace Append](./built-in/realspace/realspace_append.md)
+52. [Realspace Truncate](./built-in/realspace/realspace_truncate.md)
+53. [Realspace Touch](./built-in/realspace/realspace_touch.md)
+54. [Realspace Edit](./built-in/realspace/realspace_edit.md)
+55. [Realspace Delete](./built-in/realspace/realspace_delete.md)
+56. [Realspace Exists](./built-in/realspace/realspace_exists.md)
+57. [Realspace Is File](./built-in/realspace/realspace_is_file.md)
+58. [Realspace Is Dir](./built-in/realspace/realspace_is_dir.md)
+59. [Realspace Glob](./built-in/realspace/realspace_glob.md)
+60. [Realspace Rematch](./built-in/realspace/realspace_rematch.md)
+61. [Realspace List](./built-in/realspace/realspace_list.md)
+62. [Realspace Info](./built-in/realspace/realspace_info.md)
+63. [Realspace Mkdir](./built-in/realspace/realspace_mkdir.md)
+64. [Realspace Move](./built-in/realspace/realspace_move.md)
+65. [Realspace Copy](./built-in/realspace/realspace_copy.md)
+66. [Realspace Get Url](./built-in/realspace/realspace_get_url.md)
+67. [Realspace Hash](./built-in/realspace/realspace_hash.md)
+68. [Realspace Du](./built-in/realspace/realspace_du.md)
+69. [Realspace Tree](./built-in/realspace/realspace_tree.md)
+70. [Realspace Copy Range](./built-in/realspace/realspace_copy_range.md)
+71. [Realspace Get Writelist](./built-in/realspace/realspace_get_writelist.md)
+72. [Realspace Read Text](./built-in/realspace/realspace_read_text.md)
+73. [Realspace Edit Text](./built-in/realspace/realspace_edit_text.md)
+74. [Realspace Edit Text By Char](./built-in/realspace/realspace_edit_text_by_char.md)
+75. [Realspace Edit Text By Line](./built-in/realspace/realspace_edit_text_by_line.md)
+76. [Realspace Edit Text Regex](./built-in/realspace/realspace_edit_text_regex.md)
+77. [Deepseek Search](./built-in/deepseek/deepseek_search.md)
+78. [Deepseek Fetch](./built-in/deepseek/deepseek_fetch.md)
+79. [Variable List](./built-in/variables/variable_list.md)
+80. [Variable Exists](./built-in/variables/variable_exists.md)
+81. [Get Variable](./built-in/variables/get_variable.md)
+82. [Set Variable](./built-in/variables/set_variable.md)
+83. [Remove Variable](./built-in/variables/remove_variable.md)
+84. [Load Variable](./built-in/variables/load_variable.md)
+85. [Dump Variable](./built-in/variables/dump_variable.md)
 
 > Workspace 系列工具通过 Data Server 访问虚拟工作区。使用前需要：
 > 在 `configs/project_configs/config.json` 里把 `data_server.base_url` 指向运行中的
 > Data Server，并把工具名加入 `tool_calls.registed`；用户侧还要在
 > `allowed_tool_calls`（或 `tool_calls.allowed_by_default`）中允许，模型才能调用。
+
+> Variables 系列工具维护每个用户自己的变量表，按 `user_id` 隔离。变量只存在进程内存里，
+> 必须显式调用 `dump_variable` 才写入 `ProgramData.variables`，重启后用 `load_variable`
+> 读回；值为 `bytes` 的变量会让 `dump_variable` 整份失败，用 `variable_list` 的类型列定位。
+> 这 7 个注册名**默认不开启**：需要在目标环境的 `configs/project_configs/config.json` 里
+> 把工具名加入 `tool_calls.registed`，并在 `allowed_tool_calls`（或
+> `tool_calls.allowed_by_default`）中允许。开发环境和用户环境各有一份自己的配置，
+> 不要假定某一份里已经加好。
+
 [file content end]
 
 [file: "./server-docs/docs/version.md"]
@@ -13201,6 +17049,7 @@ PS: 由于OneBot客户端通常为内网服务，所以默认情况下所有服�
 | `toPrivateChat`            | `tpc`    | `ToPrivateChat`           | `CHAT`      | 4.7.5.0        | 使用私聊身份进行对话            | 自然语言输入                               | 使用私聊身份进行对话 |
 | `smartAt`                  | `smat`   | `SmartAT`                 | `CHAT`      | 4.8.1.3        | 默认命令的命令版本              | 自然语言输入                               | 使用该命令，可以用命令的方式触发默认 Handler |
 | `textChat`                 | `txc`    | `TextChat`                | `CHAT`      | 4.9.4.0        | 强制让所有内容以文本方式显示     | 自然语言输入                               | 不建议用于直接输出，可以用于其他命令的输入 |
+| `chatLoop`                 | `clp`    | `ChatLoop`                | `CHAT`      | 4.10.10.2      | 开启主动发言功能                | 无                                        | 将使用其执行者的上下文进行工作，其他成员的输入将被拦截到本会话 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/client_config.md"]
@@ -13255,6 +17104,9 @@ Client Config 命令的作用域是 用户
 | `asynchronously`           | `async`  | `Asynchronously`          | 4.10.0.0       | 异步执行                       | 与 `bypass` 相同                            | 与 `bypass` 命令相同，但会返回任务 ID，可以用于其他操作 |
 | `wait`                     | `wt`     | `Wait`                    | 4.10.0.0       | 等待任务结束                   | 任务 ID                                    | 等待任务结束，并透传返回值 |
 | `renderToText`             | `rtt`    | `RenderToText`            | 4.10.1.0       | 获取渲染的文本并输出纯文本       | 格式为：命令 参数                          | 获取渲染的文本并输出纯文本 |
+| `heatLoad`                 | `hl`     | `HeatLoad`                | 4.10.10.2      | 热加载                         | 模块名                                     | 热加载模块 |
+| `heatUnload`               | `hu`     | `HeatUnload`              | 4.10.10.2      | 热卸载                         | 模块名                                     | 热卸载模块（只会删除注册表，不会从 Python 解释器的缓存中删除模块） |
+| `heatReg`                  | `hr`     | `HeatReg`                 | 4.10.10.2      | 热注册                         | 类路径                                     | 传入类的路径，在运行时注册该命令 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/echo.md"]
@@ -13394,6 +17246,9 @@ Client Config 命令的作用域是 用户
 | `filterMessagesNow`        | `fmn`    | `FilterMessagesNow`       | `PROTOCOL`  | 4.9.11.0       | 过滤当前环境的消息              | 格式：message_id:count regex               | 与上条功能一致，但环境使用当前环境 |
 | `businessCard`             | `bc`     | `BusinessCard`            | `PROTOCOL`  | 4.9.14.0       | 解析 QQ 用户的名片              | (可选) @群成员                             | 解析指定用户的名片，并返回结果 |
 | `listOfSpeakers`           | `los`    | `ListOfSpeakers`          | `PROTOCOL`  | 4.10.1.0       | 获取当天发言排行榜              | (可选) 回溯天数                            | 获取当天发言排行榜，填写回溯天数时返回从现在开始回溯指定天数的消息统计，不填则仅返回本天的统计 |
+| `sendFile`                 | `sf`     | `SendFile`                | `PROTOCOL`  | 4.10.10.1      | 发送文件                       | URL                                        | 发送文件 |
+| `clearAllSelfGroupFile`    | `casgf`  | `ClearAllSelfGroupFile`   | `PROTOCOL`  | 4.10.10.2      | 清空所有自己发的群文件          | 无                                         | 清空所有群文件 |
+| `unpackForward`            | `uf`     | `UnpackForward`           | `PROTOCOL`  | 4.10.10.3      | 解包转发消息                    | 无                                         | 解包转发消息 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/render.md"]
@@ -13511,6 +17366,7 @@ Client Config 命令的作用域是 用户
 
 | Command                    | Abridge  | Full Name                 | Type        | Joined Version | Description                   | Parameter Description                     | Remarks |
 | :---                       | :---     | :---                      | :---:       | :---           | :---                          | :---                                      | :---    |
+| `deleteConfig`             | `dcfg`   | `DeleteConfig`            | `BRANCH`    | 4.0 Beta       | 删除配置分支                   | 无                                        | 删除当前活动分支 |
 | `changeConfigBranch`       | `ccfgb`  | `ChangeConfigBranch`      | `BRANCH`    | 4.1.2.0        | 切换配置分支                   | 分支名称                                   | 切换配置分支 |
 | `configBranchClone`        | `cfgbc`  | `ConfigBranchClone`       | `BRANCH`    | 4.3.9.1        | 克隆配置分支                   | 目标分支名称                               | 将当前活动分支复制到一个新的分支下 |
 | `configBranchCloneFrom`    | `cfgbcf` | `ConfigBranchCloneFrom`   | `BRANCH`    | 4.3.9.1        | 从分支克隆配置                 | 源分支名称                                 | 将指定分支复制到当前活动分支下 |
@@ -13518,6 +17374,7 @@ Client Config 命令的作用域是 用户
 | `configBranchBindFrom`     | `cfgbbf` | `ConfigBranchBindFrom`    | `BRANCH`    | 4.3.9.1        | 从分支绑定配置                 | 源分支名称                                 | 删除当前活动分支的内容，并作为指定分支的硬链接 |
 | `configBranchInfo`         | `cfgbi`  | `ConfigBranchInfo`        | `BRANCH`    | 4.3.9.1        | 获取分支元数据信息             | 无                                         | 获取当前活动分支的元数据信息 |
 | `getConfigBranchList`      | `gcfgbl` | `GetConfigBranchList`     | `BRANCH`    | 4.3.16.7       | 获取当前配置分支列表           | 无                                         | 返回当前配置分支列表 |
+| `getConfigActiveBranch`    | `gcfgab` | `GetConfigActiveBranch`   | `BRANCH`    | 4.10.7.0       | 获取当前活动配置分支           | 无                                         | 获取当前活动配置分支 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/user_data/branch/context.md"]
@@ -13528,6 +17385,7 @@ Client Config 命令的作用域是 用户
 
 | Command                    | Abridge  | Full Name                 | Type        | Joined Version | Description                   | Parameter Description                     | Remarks |
 | :---                       | :---     | :---                      | :---:       | :---           | :---                          | :---                                      | :---    |
+| `deleteContext`            | `dc`     | `DeleteContext`           | `BRANCH`    | 4.0 Beta       | 删除上下文                     | 无                                        | 删除上下文 |
 | `changeContextBranch`      | `ccb`    | `ChangeContextBranch`     | `BRANCH`    | 4.1.2.0        | 切换上下文分支                 | 分支名称                                   | 切换上下文分支 |
 | `contextBranchClone`       | `cbc`    | `ContextBranchClone`      | `BRANCH`    | 4.3.9.1        | 克隆上下文分支                 | 目标分支名称                               | 将当前活动分支复制到一个新的分支下 |
 | `contextBranchCloneFrom`   | `cbcf`   | `ContextBranchCloneFrom`  | `BRANCH`    | 4.3.9.1        | 从分支克隆上下文               | 源分支名称                                 | 将指定分支复制到当前活动分支下 |
@@ -13535,6 +17393,7 @@ Client Config 命令的作用域是 用户
 | `contextBranchBindFrom`    | `cbbf`   | `ContextBranchBindFrom`   | `BRANCH`    | 4.3.9.1        | 从分支绑定上下文               | 源分支名称                                 | 删除当前活动分支的内容，并作为指定分支的硬链接 |
 | `contextBranchInfo`        | `cbi`    | `ContextBranchInfo`       | `BRANCH`    | 4.3.9.1        | 获取分支元数据信息             | 无                                         | 获取当前活动分支的元数据信息 |
 | `getContextBranchsList`    | `gcbl`   | `GetContextBranchslist`   | `BRANCH`    | 4.3.16.7       | 获取上下文分支列表             | 无                                         | 返回当前用户的上下文分支列表 |
+| `getContextActiveBranch`   | `gcab`   | `GetContextActiveBranch`  | `BRANCH`    | 4.10.7.0       | 获取当前活动上下文分支          | 无                                         | 获取当前活动上下文分支 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/user_data/branch/mixed.md"]
@@ -13553,6 +17412,24 @@ Client Config 命令的作用域是 用户
 | `sessionBranchBindFrom`    | `sbbf`   | `SessionBranchBindFrom`   | `BRANCH`    | 4.3.9.3        | 所有类型绑定指定分支            | 源分支名称                                 | 所有类型同时删除活动分支数据，并从指定分支硬链接一份活动分支文件 |
 [file content end]
 
+[file: "./client-docs/docs/commands_table/commands/user_data/branch/program.md"]
+[file content begin]
+### Program Branch Command
+
+对程序数据分支进行操作
+
+| Command                    | Abridge  | Full Name                 | Type        | Joined Version | Description                   | Parameter Description                     | Remarks |
+| :---                       | :---     | :---                      | :---:       | :---           | :---                          | :---                                      | :---    |
+| `changeProgramBranch`      | `cpgmb`  | `ChangeProgramBranch`     | `BRANCH`    | 4.10.7.0       | 切换程序数据分支                | 分支名称                                  | 切换程序数据分支 |
+| `programBranchClone`       | `pgmbc`  | `ProgramBranchClone`      | `BRANCH`    | 4.10.7.0       | 克隆程序数据分支                | 目标分支名称                               | 将当前活动分支复制到一个新的分支下 |
+| `programBranchCloneFrom`   | `pgmbcf` | `ProgramBranchCloneFrom`  | `BRANCH`    | 4.10.7.0       | 从分支克隆程序数据              | 源分支名称                                 | 将指定分支复制到当前活动分支下 |
+| `programBranchBind`        | `pgmbb`  | `ProgramBranchBind`       | `BRANCH`    | 4.10.7.0       | 绑定程序数据分支                | 目标分支名称                               | 创建一个新的分支，使其硬链接到当前活动分支 |
+| `programBranchBindFrom`    | `pgmbbf` | `ProgramBranchBindFrom`   | `BRANCH`    | 4.10.7.0       | 从分支绑定程序数据              | 源分支名称                                 | 删除当前活动分支的内容，并作为指定分支的硬链接 |
+| `programBranchInfo`        | `pgmbi`  | `ProgramBranchInfo`       | `BRANCH`    | 4.10.7.0       | 获取分支元数据信息              | 无                                        | 获取当前活动分支的元数据信息 |
+| `getProgramBranchList`     | `gpgmbl` | `GetProgramBranchList`    | `BRANCH`    | 4.10.7.0       | 获取程序数据分支列表             | 无                                        | 返回当前用户的程序数据分支列表 |
+| `getProgramActiveBranch`   | `gpgmba` | `GetProgramActiveBranch`  | `BRANCH`    | 4.10.7.0       | 获取当前活动程序数据分支         | 无                                        | 获取当前活动程序数据分支 |
+[file content end]
+
 [file: "./client-docs/docs/commands_table/commands/user_data/branch/prompt.md"]
 [file content begin]
 ### Prompt Branch Command
@@ -13561,13 +17438,15 @@ Client Config 命令的作用域是 用户
 
 | Command                    | Abridge  | Full Name                 | Type        | Joined Version | Description                   | Parameter Description                     | Remarks |
 | :---                       | :---     | :---                      | :---:       | :---           | :---                          | :---                                      | :---    |
-| `changePromptBranch`       | `cppb`   | `ChangePromptBranch`      | `BRANCH`    | 4.1.2.0        | 切换提示词分支                 | 分支名称                                   | 切换提示词分支 |
+| `deletePrompt`             | `dp`     | `DeletePrompt`            | `BRANCH`    | 4.0 Beta       | 删除提示词                     | 无                                        | 删除提示词 |
+| `changePromptBranch`       | `cpb`    | `ChangePromptBranch`      | `BRANCH`    | 4.1.2.0        | 切换提示词分支                 | 分支名称                                   | 切换提示词分支 |
 | `promptBranchClone`        | `pbc`    | `PromptBranchClone`       | `BRANCH`    | 4.3.9.1        | 克隆提示词分支                 | 目标分支名称                                | 将当前活动分支复制到一个新的分支下 |
 | `promptBranchCloneFrom`    | `pbcf`   | `PromptBranchCloneFrom`   | `BRANCH`    | 4.3.9.1        | 从分支克隆提示词               | 源分支名称                                  | 将指定分支复制到当前活动分支下 |
 | `promptBranchBind`         | `pbb`    | `PromptBranchBind`        | `BRANCH`    | 4.3.9.1        | 绑定提示词分支                 | 目标分支名称                                | 创建一个新的分支，使其硬链接到当前活动分支 |
 | `promptBranchBindFrom`     | `pbbf`   | `PromptBranchBindFrom`    | `BRANCH`    | 4.3.9.1        | 从分支绑定提示词               | 源分支名称                                  | 删除当前活动分支的内容，并作为指定分支的硬链接 |
-| `promptBranchInfo`         | `pbi`    | `PromptBranchInfo`        | `BRANCH`    | 4.3.9.1        | 获取分支元数据信息             | 无                                         | 获取当前活动分支的元数据信息 |
-| `getPromptBranchList`      | `gpbl`   | `GetPromptBranchList`     | `BRANCH`    | 4.3.16.7       | 获取提示词分支列表             | 无                                         | 返回当前用户的提示词分支列表 |
+| `promptBranchInfo`         | `pbi`    | `PromptBranchInfo`        | `BRANCH`    | 4.3.9.1        | 获取分支元数据信息              | 无                                         | 获取当前活动分支的元数据信息 |
+| `getPromptBranchList`      | `gpbl`   | `GetPromptBranchList`     | `BRANCH`    | 4.3.16.7       | 获取提示词分支列表              | 无                                         | 返回当前用户的提示词分支列表 |
+| `getPromptActiveBranch`    | `gpab`   | `GetPromptActiveBranch`   | `BRANCH`    | 4.10.7.0       | 获取当前活动提示词分支          | 无                                         | 获取当前活动提示词分支 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/user_data/data/config.md"]
@@ -13630,7 +17509,6 @@ Client Config 命令的作用域是 用户
 
 | Command                    | Abridge  | Full Name                 | Type        | Joined Version | Description                   | Parameter Description                     | Remarks |
 | :---                       | :---     | :---                      | :---:       | :---           | :---                          | :---                                      | :---    |
-| `deleteContext`            | `dc`     | `DeleteContext`           | `CONTEXT`   | 4.0 Beta       | 删除上下文                     | 无                                        | 删除上下文 |
 | `getContextTotalLength`    | `gctl`   | `GetContextTotalLength`   | `CONTEXT`   | 4.0.1 Beta     | 获取上下文总长度                | 无                                       | 获取上下文总长度 |
 | `deletePublicSpaceContext` | `dpsc`   | `DeletePublicSpaceContext`| `CONTEXT`   | 4.0.2.1 Beta   | 删除公共空间上下文              | 无                                       | 删除公共空间上下文 | 
 | `withdraw`                 | `w`      | `Withdraw`                | `CONTEXT`   | 4.2.3.0        | 撤回消息                       | 无                                       | 删除复读机上下文中保存的最新一回合对话 |
@@ -13641,6 +17519,8 @@ Client Config 命令的作用域是 用户
 | `getLastContent`           | `glc`    | `GetLastContent`          | `CONTEXT`   | 4.4.8.0        | 获取最后一条消息内容           | 无                                         | 获取当前会话的最后一条消息内容 |
 | `singleWithdraw`           | `sw`     | `SingleWithdraw`          | `CONTEXT`   | 4.4.13.0       | 单条撤回                      | 消息条数                                   | 直接按条撤回消息（而不是按对撤回） |
 | `sendContextFile`          | `scf`    | `SendContextFile`         | `CONTEXT`   | 4.5.5.0-beta   | 发送聊天记录文件               | 无                                        | 获取当前活动分支的聊天记录文件 |
+| `searchContext`            | `sctx`   | `SearchContext`           | `CONTEXT`   | 4.10.12.0      | 按正则检索全部上下文分支        | 正则表达式                                 | 整串 re.search，统计并按命中率排序各分支 |
+| `matchContext`             | `mctx`   | `MatchContext`            | `CONTEXT`   | 4.10.12.0      | 按正则匹配全部上下文分支        | 正则表达式                                 | 整串 re.match，其余与 searchContext 相同 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/user_data/data/prompt.md"]
@@ -13652,7 +17532,6 @@ Client Config 命令的作用域是 用户
 | Command                    | Abridge  | Full Name                 | Type        | Joined Version | Description                   | Parameter Description                     | Remarks |
 | :---                       | :---     | :---                      | :---:       | :---           | :---                          | :---                                      | :---    |
 | `setPrompt`                | `sp`     | `SetPrompt`               | `PROMPT`    | 4.0 Beta       | 设置提示词                     | 自然语言输入                               | 设置提示词 |
-| `deletePrompt`             | `dp`     | `DeletePrompt`            | `PROMPT`    | 4.0 Beta       | 删除提示词                     | 无                                        | 删除提示词 |
 | `getPrompt`                | `gp`     | `GetPrompt`               | `PROMPT`    | 4.4.8.0        | 获取提示词                     | 无                                        | 获取当前会话的提示词 |
 | `sendPromptFile`           | `spf`    | `SendPromptFile`          | `PROMPT`    | 4.5.5.0-beta   | 获取提示词文件                 | 无                                        | 获取当前活动分支的提示词文件 |
 [file content end]
@@ -14180,9 +18059,6 @@ PS：该配置文件是专门用于对接ChatTTS的
     // 总计并收缩使用的默认消息内容
     "summarize_and_contract_default_message": "System Message: please sum up all the contents above.",
 
-    // AI 生成内容提示
-    "ai_generate_tip": "This content is generated by AI, be aware of authentication.",
-
     // Repeater Server 地址表
     "backends": {
         "repeater": "https://repeater.example.com"
@@ -14202,6 +18078,13 @@ PS：该配置文件是专门用于对接ChatTTS的
     // Namespace 字符串序列化时 hash 的迭代次数
     // 为 0 时则不进行 hash
     "hash_namespace_iterations": 100000,
+
+    // Scene 字符串序列化时 hash 的掺盐内容
+    "hash_scene_salt": "",
+
+    // Scene 字符串序列化时 hash 的迭代次数
+    // 为 0 时则不进行 hash
+    "hash_scene_iterations": 100000,
 
     // 是否允许用户构造任意消息发送
     "allow_send_any_message": false,
@@ -14317,6 +18200,37 @@ PS：该配置文件是专门用于对接ChatTTS的
         "reasoning_content": "image",
         "tool_content": "image",
         "content": "auto",
+    },
+
+    // Chat Loop 配置
+    "chat_loop": {
+        // 进入提示词
+        "enter_prompt": "System: From now on, enter the message sending and receiving mode, the program will not respond to your direct output, please communicate with the user by sending messages.",
+
+        // 退出提示词
+        "exit_prompt": "System: From now on, exit message mode, the program will continue to respond to your direct output, please no longer use the method of sending messages to communicate with the user.",
+    },
+
+    // 上下文正则检索配置
+    // 供 searchContext 与 matchContext 命令使用
+    "context_search": {
+
+        // 用户传入的正则的最大长度
+        "max_pattern_chars": 256,
+
+        // 单次匹配的时间上限
+        // 用于兜住用户正则引发的指数级回溯
+        // 超时后本次检索中止并提示用户
+        "match_timeout": 2.0,
+
+        // 同时拉取的分支数
+        // 拉取全部上下文分支时使用
+        // 实测超过 8 之后服务端开始排队，继续加大会变慢
+        "branch_concurrency": 8,
+
+        // 报告里最多列出的分支数
+        // 其余的只统计数量，不逐行列出
+        "max_reported_branches": 20
     },
 
     // 生成图片所参考的文件的解析类型
@@ -16202,7 +20116,40 @@ auto-backup/
 
 #### Watermark Server
 
+[file: "./watermark-server-docs/README.md"]
+[file content begin]
+<div style="text-align: center;">
 
+# Watermark Server
+
+</div>
+
+## 简介
+
+这是一个基于 `traceless-watermark` 的水印服务
+支持将不可见水印添加到图片中
+全程在内存中执行，不涉及文件读写。
+
+
+## 部署
+
+```shell
+git clone https://github.com/repeater-bot/watermark_server.git
+cd watermark_server
+poetry install
+```
+
+## 使用
+
+```shell
+poetry run watermark_server.py
+```
+
+---
+
+*文档待完善...*
+
+[file content end]
 
 #### Sloves Starter
 
