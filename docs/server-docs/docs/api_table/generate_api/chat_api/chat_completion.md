@@ -10,6 +10,7 @@
     - **Content:**
       - `message` (str | null): 用户发送的消息，允许为空，但这时模型的行为可能是未定义的
       - `task_id` (str | null): 任务 ID，如果客户端需要管理任务，可以由客户端生成，否则服务端自行生成
+      - `context_branch_id` (str | null): 上下文分支 ID，如果客户端需要指定上下文分支，可以由客户端生成，否则服务端自行生成，不同上下文分支之间是独立且可并行的
       - `suffix` (str | null): 消息后缀，需要保证 `fim_mode` = `true` 才可使用，允许为空
       - `echo` (bool): 是否回显用户消息，默认为 True，需要 `fim_mode` = `true` 才可使用
       - `fim_mode` (bool): 是否使用 FIM 模式，默认为 False
@@ -56,14 +57,14 @@
           - `context_list` (list[ContentUnit]): 上下文列表，包含所有新生成的上下文内容
         - `user_raw_input` (str): 用户发送的原始消息
         - `user_input` (str | list[ContentBlock]): 用户发送的消息经过格式化后处理后的内容，使用[OpenAI Chat Completion User Message Content](https://platform.openai.com/docs/api-reference/chat/create#chat_create-messages-user_message-content)格式
-        - `model_group` (str): 模型组，由[API_Info文件](../configs/api_info.md)决定
+        - `model_group` (str): 模型组，由 `API_Info` 文件决定
         - `model_name` (str): 模型名称，通常是该模型的可读名称
         - `model_uid` (str): 模型唯一标识，用于锁定当前请求使用的模型
         - `create_time` (int): 提交请求到API时API厂商报告的请求创建时间戳
         - `id` (str): 请求ID，通常是一个随机的字符串，由API厂商生成，通常可以被作为唯一标识使用
         - `finish_reason_code` (str): 模型结束生成的原因，由API厂商提供
         - `finish_reason_cause` (str): 模型结束生成的原因，该字段为可读版本，由程序自动生成
-        - `request_log` (RequestLogObject): [Request Log Object](./../request_log/request_log_object.md)
+        - `request_log` (RequestLogObject): [Request Log Object](../../request_log/request_log_object.md)
         - `request_statistics` (str): 请求统计信息，由程序自动生成
         - `status` (int): 状态码，这里和http状态码一致，只是为了报告而写，通常应该优先选择检查 http 报告的状态码而不是这个字段
       - `JSON STREAM`:
@@ -102,6 +103,7 @@
 这保证了用户在频繁发起请求时数据的线性处理
 `user_id` 不同时RUL不会阻碍它们并行处理
 当 `save_context` 为 `false` 时，RUL 不会生效
+*相同 `user_id` 但不同上下文分支的请求也会让 RUL 失效*
 
 在请求时，Repeater 并不会立刻保存当前用户的输入
 而是先放在内存中，并在生成完全结束后与生成的部分一起保存
@@ -114,7 +116,7 @@
 它只是在占位
 
 你可以在 `message` 中编写模板
-参考 [模板展开器](./../template_engine/main.md)
+参考 [模板展开器](../../../template_engine/main.md)
 同时模型返回的数据也会被模板展开器处理并保存下来
 (仅限非流式输出，流式输出时客户端无法收到展开的数据
 但是它们仍然会在保存时展开一次，以确保数据正确)
