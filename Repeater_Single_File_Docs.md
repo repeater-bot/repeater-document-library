@@ -47,8 +47,8 @@ Repeater 系统太复杂了，我认为你大概率没有耐心去深度探索�
 
 ## Version
 
-Adapted Repeater v4.10.12.0
-Last Update Time: 2026-11-03 16:13:27
+Adapted Repeater v4.10.14.0
+Last Update Time: 2026-11-07 13:11:08
 
 ---
 
@@ -1042,6 +1042,7 @@ Repeater 使用了 Markdown 语法进行文本渲染
           - metaso.md
           - realspace
             - realspace_append.md
+            - realspace_append_text.md
             - realspace_copy.md
             - realspace_copy_range.md
             - realspace_delete.md
@@ -1053,7 +1054,7 @@ Repeater 使用了 Markdown 语法进行文本渲染
             - realspace_edit_text_regex.md
             - realspace_exists.md
             - realspace_get_url.md
-            - realspace_get_writelist.md
+            - realspace_get_whitelist.md
             - realspace_glob.md
             - realspace_hash.md
             - realspace_info.md
@@ -1065,9 +1066,11 @@ Repeater 使用了 Markdown 语法进行文本渲染
             - realspace_read.md
             - realspace_read_text.md
             - realspace_rematch.md
+            - realspace_sandbox_shell.md
             - realspace_touch.md
             - realspace_tree.md
             - realspace_truncate.md
+            - realspace_upload_to_workspace.md
             - realspace_write.md
           - set_prompt.md
           - starlark.md
@@ -1085,6 +1088,7 @@ Repeater 使用了 Markdown 语法进行文本渲染
           - wait_task.md
           - workspace
             - workspace_append.md
+            - workspace_append_text.md
             - workspace_copy.md
             - workspace_copy_range.md
             - workspace_delete.md
@@ -7667,6 +7671,7 @@ $$H(s) = -\sum_{i=1}^{k} p_i \log_2 p_i$$
       - `suffix` (str | null): 消息后缀，需要保证 `fim_mode` = `true` 才可使用，允许为空
       - `echo` (bool): 是否回显用户消息，默认为 True，需要 `fim_mode` = `true` 才可使用
       - `fim_mode` (bool): 是否使用 FIM 模式，默认为 False
+      - `user_configs` (dict): 用户配置，当传入该字段时，将使用此处传递的配置，而不是用户的默认配置，格式参考 [User Config](./../../../configs/user_config.md)
       - `history_messages` (list[dict]): 历史消息，如果填写则使用此处提供的上下文，否则使用用户保存的，格式为 `[{"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}]`
       - `user_info` 用户信息，全部可选
         - `username` (str): 用户名
@@ -11758,58 +11763,35 @@ PS: 配置管理器会递归扫描环境变量`CONFIG_DIR`下的所有json/yaml�
             // 现实路径（realspace）工具配置
             "realspace": {
 
+                // 启用 Shell 沙箱时，是否自动准备主路径
+                // Windows 降为 Low integrity；Linux/macOS 由 bwrap/Seatbelt 的 path grant 处理
+                // 默认开启；准备操作在后台线程执行，并记录英文日志
+                "dir_auto_sandbox": true,
+
                 // 每个条目是一个允许访问的根路径
-                // 以及该路径上允许执行的操作
+                // 以及该路径上允许的读取/写入
                 //
+                // 键是白名单索引，Shell 工具通过 id 选择路径
                 // 路径按 expanduser().resolve() 规范化
                 // 目标路径必须等于 path，或位于 path 之下
                 //
                 // 空白名单表示拒绝所有 realspace 操作
-                "writelist": [
-                    {
+                "whitelist": {
+                    "agent": {
                         // 允许访问的根路径
                         "path": "./AgentWorkspace",
 
-                        // 基础读写
+                        // 是否允许读取类工具
                         "read": false,
-                        "read_text": false,
+
+                        // 是否允许写入/修改类工具
                         "write": false,
 
-                        // 原地修改
-                        "append": false,
-                        "truncate": false,
-                        "touch": false,
-                        "edit": false,
-
-                        // 文本模式编辑
-                        "edit_text": false,
-                        "edit_text_by_char": false,
-                        "edit_text_by_line": false,
-                        "edit_text_regex": false,
-
-                        // 删除与查询
-                        "delete": false,
-                        "exists": false,
-                        "is_file": false,
-                        "is_dir": false,
-                        "glob": false,
-                        "rematch": false,
-                        "list": false,
-                        "info": false,
-
-                        // 目录与复制
-                        "mkdir": false,
-                        "move": false,
-                        "copy": false,
-                        "copy_range": false,
-                        "get_url": false,
-
-                        // 统计与校验
-                        "hash": false,
-                        "du": false,
-                        "tree": false
+                        // Shell 权限，独立于 read/write
+                        // off / read_only / path_write / full_access
+                        "shell_level": "off"
                     }
-                ]
+                }
             }
         }
     },
@@ -13667,7 +13649,8 @@ f"Hello {args.name}, your data is {args.data}"
   "instance_id": "", // The instance ID to access.
   "message": "", // The message to send to the instance.
   "thinking": false, // Whether to show thinking indicator.
-  "timeout": 600 // The timeout for the request.
+  "timeout": 600, // The timeout for the request.
+  "wait": false // Whether to wait for the response.
 }
 ```
 
@@ -13688,6 +13671,12 @@ f"Hello {args.name}, your data is {args.data}"
     ]
 }
 ```
+
+不等待时返回
+``` Plaintext
+Message sent.
+```
+
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/http_requests.md"]
@@ -13823,893 +13812,2105 @@ Metaso 用于快速进行互联网搜索并进行 AI 总结
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_append.md"]
 [file content begin]
-# Realspace 追加字节
+# Realspace Append
+
+Append Base64-encoded bytes to a realspace file, creating it if missing.
 
 注册名：`realspace_append`
 
 ## 参数
 
-path: 文件路径；data: Base64 文本
-
-## 返回
-
-追加后的文件大小
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `append` 为 `true`。
-`append` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The file path to append to. |
+| `data` | string | 必填 | Base64-encoded bytes to append. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "append": true
+  "path": "D:\\Allowed\\example.txt",
+  "data": "aGVsbG8="
+}
+```
+
+## 返回
+
+追加后的文件大小。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_append error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_append`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_append_text.md"]
+[file content begin]
+# Realspace Append Text
+
+Append text to a realspace file, creating it if missing.
+
+注册名：`realspace_append_text`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The file path to append to. |
+| `text` | string | 必填 | Text to append. |
+| `encoding` | string | `utf-8` | Encoding of the text. |
+
+```json
+{
+  "path": "D:\\Allowed\\example.txt",
+  "text": "hello",
+  "encoding": "utf-8"
+}
+```
+
+## 返回
+
+追加后的文件大小。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_append_text error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_append_text`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_copy.md"]
 [file content begin]
-# Realspace 复制文件或目录
+# Realspace Copy
+
+Copy a file or directory in the realspace, allocating fresh file ids and payloads.
 
 注册名：`realspace_copy`
 
 ## 参数
 
-path: 源路径；destination: 目标路径
-
-## 返回
-
-source / destination / copied_files / copied_dirs
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `copy_` 为 `true`。
-`copy_` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The current path of the file or directory. |
+| `destination` | string | 必填 | The new virtual path. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "copy_": true
+  "path": "D:\\Allowed\\example.txt",
+  "destination": "D:\\Allowed\\copy.txt"
+}
+```
+
+## 返回
+
+`source` / `destination` / `copied_files` / `copied_dirs`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_copy error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。源路径需要 `read`，目标路径需要 `write`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_copy`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_copy_range.md"]
 [file content begin]
-# Realspace 复制字节区间
+# Realspace Copy Range
+
+Copy a byte range of a realspace file into a new file.
 
 注册名：`realspace_copy_range`
 
 ## 参数
 
-path: 源文件；destination: 新文件；start/end: 半开区间
-
-## 返回
-
-source / destination / size
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `copy_range` 为 `true`。
-`copy_range` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The source file path to copy a range from. |
+| `destination` | string | 必填 | The destination path of the copied range. |
+| `start` | integer | 必填 | Start offset of the copied range. |
+| `end` | integer | 必填 | End offset (exclusive) of the copied range. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "copy_range": true
+  "path": "D:\\Allowed\\example.txt",
+  "destination": "D:\\Allowed\\copy.txt",
+  "start": 0,
+  "end": 5
+}
+```
+
+## 返回
+
+`source` / `destination` / `size`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_copy_range error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。源路径需要 `read`，目标路径需要 `write`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_copy_range`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_delete.md"]
 [file content begin]
-# Realspace 删除文件或目录
+# Realspace Delete
+
+Delete a file or directory from the realspace. Set recursive=true to delete a non-empty directory.
 
 注册名：`realspace_delete`
 
 ## 参数
 
-path: 文件路径；recursive: 是否递归删除非空目录
-
-## 返回
-
-deleted_files / deleted_dirs
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `delete` 为 `true`。
-`delete` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The path of the file or directory to delete. |
+| `recursive` | boolean | `false` | Whether to recursively delete the directory and its contents. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "delete": true
+  "path": "D:\\Allowed\\example.txt",
+  "recursive": false
+}
+```
+
+## 返回
+
+`deleted_files` / `deleted_dirs`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_delete error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_delete`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_du.md"]
 [file content begin]
-# Realspace 统计磁盘占用
+# Realspace Du
+
+Measure the total size and the file/directory counts below a realspace path.
 
 注册名：`realspace_du`
 
 ## 参数
 
-path: 文件或目录路径
-
-## 返回
-
-path / size / files / dirs
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `du` 为 `true`。
-`du` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The realspace path to measure (an empty string measures the root). |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "du": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+`path` / `size` / `files` / `dirs`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_du error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_du`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit.md"]
 [file content begin]
-# Realspace 替换字节区间
+# Realspace Edit
+
+Replace a byte range in a realspace file with Base64-encoded bytes.
 
 注册名：`realspace_edit`
 
 ## 参数
 
-path: 文件路径；data: Base64 文本；start/end: 半开区间
-
-## 返回
-
-编辑后的文件大小
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `edit` 为 `true`。
-`edit` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The file path to edit. |
+| `data` | string | 必填 | Base64-encoded replacement bytes. |
+| `start` | integer | 必填 | Start offset of the replaced range. |
+| `end` | integer | 必填 | End offset (exclusive) of the replaced range. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "edit": true
+  "path": "D:\\Allowed\\example.txt",
+  "data": "aGVsbG8=",
+  "start": 0,
+  "end": 5
+}
+```
+
+## 返回
+
+编辑后的文件大小。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_edit error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_edit`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit_text.md"]
 [file content begin]
-# Realspace 按字符/行列/两者同时编辑文本
+# Realspace Edit Text
+
+Edit text by character offsets, line/column, or both; both must resolve to the same range.
 
 注册名：`realspace_edit_text`
 
 ## 参数
 
-path、replacement、start_char/end_char、start_line/start_column、end_line/end_column、encoding
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The real text file path to edit. |
+| `replacement` | string | 必填 | Replacement text; empty string deletes the range. |
+| `start_char` | `int | None` | `null` | Zero-based start character offset. |
+| `end_char` | `int | None` | `null` | Zero-based end offset; null means start_char. |
+| `start_line` | `int | None` | `null` | 1-based start line. |
+| `start_column` | integer | `1` | 1-based start column. |
+| `end_line` | `int | None` | `null` | 1-based end line; null means start_line. |
+| `end_column` | `int | None` | `null` | 1-based end column (exclusive); null means start_column. |
+| `encoding` | string | `utf-8` | Text encoding used to read and write the file. |
+
+```json
+{
+  "path": "D:\\Allowed\\example.txt",
+  "replacement": "new",
+  "start_char": 0,
+  "end_char": 5,
+  "start_line": 1,
+  "start_column": 1,
+  "end_line": 1,
+  "end_column": 5,
+  "encoding": "utf-8"
+}
+```
 
 ## 返回
 
-mode、起止字符偏移和行列、替换结果
+`TextEditResult` JSON：`mode`、字符区间、行列区间、替换结果和元数据。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_edit_text error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
 
 ## 白名单
 
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `edit_text` 为 `true`。
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
 
-文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_edit_text`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit_text_by_char.md"]
 [file content begin]
-# Realspace 按绝对字符偏移编辑文本
+# Realspace Edit Text By Char
+
+Replace a text range by absolute character offsets, reading and writing the whole file.
 
 注册名：`realspace_edit_text_by_char`
 
 ## 参数
 
-path、replacement、start、end、encoding
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The real text file path to edit. |
+| `replacement` | string | 必填 | Replacement text; empty string deletes the range. |
+| `start` | integer | 必填 | Zero-based start character offset. |
+| `end` | `int | None` | `null` | Zero-based end offset; null means start. |
+| `encoding` | string | `utf-8` | Text encoding used to read and write the file. |
+
+```json
+{
+  "path": "D:\\Allowed\\example.txt",
+  "replacement": "new",
+  "start": 0,
+  "end": 5,
+  "encoding": "utf-8"
+}
+```
 
 ## 返回
 
-mode=\"char\" 的编辑结果
+`TextEditResult` JSON，`mode = "char"`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_edit_text_by_char error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
 
 ## 白名单
 
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `edit_text_by_char` 为 `true`。
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
 
-文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_edit_text_by_char`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit_text_by_line.md"]
 [file content begin]
-# Realspace 按行列编辑文本
+# Realspace Edit Text By Line
+
+Replace a text range by line/column, reading and writing the whole file.
 
 注册名：`realspace_edit_text_by_line`
 
 ## 参数
 
-path、replacement、start_line、start_column、end_line、end_column、encoding
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The real text file path to edit. |
+| `replacement` | string | 必填 | Replacement text; empty string deletes the range. |
+| `start_line` | integer | `1` | 1-based start line. |
+| `start_column` | integer | `1` | 1-based start column. |
+| `end_line` | `int | None` | `null` | 1-based end line; null means start_line. |
+| `end_column` | `int | None` | `null` | 1-based end column (exclusive); null means start_column. |
+| `encoding` | string | `utf-8` | Text encoding used to read and write the file. |
+
+```json
+{
+  "path": "D:\\Allowed\\example.txt",
+  "replacement": "new",
+  "start_line": 1,
+  "start_column": 1,
+  "end_line": 1,
+  "end_column": 5,
+  "encoding": "utf-8"
+}
+```
 
 ## 返回
 
-mode=\"line\" 的编辑结果
+`TextEditResult` JSON，`mode = "line"`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_edit_text_by_line error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
 
 ## 白名单
 
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `edit_text_by_line` 为 `true`。
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
 
-文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_edit_text_by_line`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_edit_text_regex.md"]
 [file content begin]
-# Realspace 正则扫描并替换文本
+# Realspace Edit Text Regex
+
+Scan text with a regular expression, replace matches, and write the whole file back; no match errors.
 
 注册名：`realspace_edit_text_regex`
 
 ## 参数
 
-path、pattern、replacement、count、ignore_case、multiline、dotall、encoding
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The real text file path to edit. |
+| `pattern` | string | 必填 | Regular expression used to scan the text. |
+| `replacement` | string | 必填 | re.sub replacement; supports backreferences like \1. |
+| `count` | integer | `1` | Number of matches to replace; 0 means all. |
+| `ignore_case` | boolean | `false` | Case-insensitive matching. |
+| `multiline` | boolean | `false` | Make ^ and $ match line boundaries. |
+| `dotall` | boolean | `false` | Make . match newlines. |
+| `encoding` | string | `utf-8` | Text encoding used to read and write the file. |
+
+```json
+{
+  "path": "D:\\Allowed\\example.txt",
+  "pattern": "old",
+  "replacement": "new",
+  "count": 1,
+  "ignore_case": false,
+  "multiline": false,
+  "dotall": false,
+  "encoding": "utf-8"
+}
+```
 
 ## 返回
 
-替换数量、匹配位置；无匹配报错
+`TextRegexEditResult` JSON：替换数量、匹配位置和元数据。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_edit_text_regex error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
 
 ## 白名单
 
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `edit_text_regex` 为 `true`。
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
 
-文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_edit_text_regex`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_exists.md"]
 [file content begin]
-# Realspace 判断路径是否存在
+# Realspace Exists
+
+Check whether a virtual path exists in the realspace.
 
 注册名：`realspace_exists`
 
 ## 参数
 
-path: 文件或目录路径
-
-## 返回
-
-bool
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `exists` 为 `true`。
-`exists` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The virtual path to check. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "exists": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+布尔值。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_exists error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_exists`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_get_url.md"]
 [file content begin]
-# Realspace 获取文件 URL
+# Realspace Get Url
+
+Get the URL of a file in the realspace.
 
 注册名：`realspace_get_url`
 
 ## 参数
 
-path: 文件路径
-
-## 返回
-
-file:// URL
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `get_url` 为 `true`。
-`get_url` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The path of the file to read. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "get_url": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+`file://` URL 文本。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_get_url error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_get_url`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
-[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_get_writelist.md"]
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_get_whitelist.md"]
 [file content begin]
-# Realspace 获取白名单
+# Realspace Get Whitelist
 
-注册名：`realspace_get_writelist`
+返回当前 realspace 白名单条目，以及每个条目允许的操作。
+
+注册名：`realspace_get_whitelist`
 
 ## 参数
 
-无参数
+无参数。
+
+```json
+{}
+```
 
 ## 返回
 
-writelist 的完整条目列表
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `get_writelist` 为 `true`。
-`get_writelist` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+白名单条目字典。每个条目包含 `path`、`read`、`write`、`shell_level`：
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "get_writelist": true
-      }
-    ]
+  "agent": {
+    "path": "D:\\Allowed",
+    "read": true,
+    "write": false,
+    "shell_level": "off"
   }
 }
 ```
+
+## 错误
+
+正常情况不会因路径失败；配置未加载或模型校验失败时返回工具错误文本。
+
+## 白名单
+
+`realspace_get_whitelist` 不需要自己的白名单字段；它返回以键为索引的白名单字典。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_get_whitelist`。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_glob.md"]
 [file content begin]
-# Realspace glob 匹配
+# Realspace Glob
+
+List realspace paths matching a glob pattern below a directory.
 
 注册名：`realspace_glob`
 
 ## 参数
 
-path: 起始目录；pattern: 模式；recursive: 是否递归
-
-## 返回
-
-匹配到的完整路径列表
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `glob` 为 `true`。
-`glob` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | `` | The virtual directory to scan; an empty string means the realspace root. |
+| `pattern` | string | 必填 | Glob pattern, for example '*.md', 'sub/*.md' or '**/*.md'. |
+| `recursive` | boolean | `false` | Whether to match the pattern at any depth below the directory. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "glob": true
+  "path": "D:\\Allowed\\example.txt",
+  "pattern": "old",
+  "recursive": false
+}
+```
+
+## 返回
+
+匹配到的完整路径列表。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_glob error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_glob`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_hash.md"]
 [file content begin]
-# Realspace 计算 SHA-256
+# Realspace Hash
+
+Compute the digest of a realspace file.
 
 注册名：`realspace_hash`
 
 ## 参数
 
-path: 文件路径；algorithm: 目前只支持 sha256
-
-## 返回
-
-algorithm / digest / size
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `hash` 为 `true`。
-`hash` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The file path to hash. |
+| `algorithm` | string | `sha256` | Hash algorithm name, for example 'sha256' or 'md5'. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "hash": true
+  "path": "D:\\Allowed\\example.txt",
+  "algorithm": "sha256"
+}
+```
+
+## 返回
+
+`algorithm` / `digest` / `size`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_hash error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_hash`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_info.md"]
 [file content begin]
-# Realspace 读取元数据
+# Realspace Info
+
+Info about the realspace item.
 
 注册名：`realspace_info`
 
 ## 参数
 
-path: 路径
-
-## 返回
-
-size / mtime / atime / mode
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `info` 为 `true`。
-`info` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The destination path to get metadata from. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "info": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+`size`、`st_mtime`、`st_atime`、`st_mode` 等元数据。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_info error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_info`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_is_dir.md"]
 [file content begin]
-# Realspace 判断是否目录
+# Realspace Is Dir
+
+Check whether a virtual path is a directory in the realspace.
 
 注册名：`realspace_is_dir`
 
 ## 参数
 
-path: 路径
-
-## 返回
-
-bool
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `is_dir` 为 `true`。
-`is_dir` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The virtual path to check. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "is_dir": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+布尔值。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_is_dir error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_is_dir`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_is_file.md"]
 [file content begin]
-# Realspace 判断是否文件
+# Realspace Is File
+
+Check whether a virtual path is a file in the realspace.
 
 注册名：`realspace_is_file`
 
 ## 参数
 
-path: 路径
-
-## 返回
-
-bool
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `is_file` 为 `true`。
-`is_file` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The virtual path to check. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "is_file": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+布尔值。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_is_file error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_is_file`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_list.md"]
 [file content begin]
-# Realspace 列出目录
+# Realspace List
+
+List direct child paths, or all descendants with recursive=true.
 
 注册名：`realspace_list`
 
 ## 参数
 
-path: 目录路径；recursive: 是否递归
-
-## 返回
-
-完整路径列表
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `list` 为 `true`。
-`list` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The path of the directory to list (an empty string lists the root). |
+| `recursive` | boolean | `false` | Whether to list all descendants recursively. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "list": true
+  "path": "D:\\Allowed\\example.txt",
+  "recursive": false
+}
+```
+
+## 返回
+
+完整路径列表。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_list error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_list`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_mkdir.md"]
 [file content begin]
-# Realspace 创建目录
+# Realspace Mkdir
+
+Create an empty directory in the realspace, including missing parents.
 
 注册名：`realspace_mkdir`
 
 ## 参数
 
-path: 目录路径，自动补齐父目录
-
-## 返回
-
-创建的目录路径
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `mkdir` 为 `true`。
-`mkdir` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The directory path to create, including missing parents. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "mkdir": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+创建的目录路径。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_mkdir error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_mkdir`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_move.md"]
 [file content begin]
-# Realspace 移动/重命名
+# Realspace Move
+
+Move a file or directory in the realspace; file ids and payloads stay unchanged.
 
 注册名：`realspace_move`
 
 ## 参数
 
-path: 源路径；destination: 目标路径
-
-## 返回
-
-source / destination
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `move` 为 `true`。
-`move` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The current path of the file or directory. |
+| `destination` | string | 必填 | The new virtual path. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "move": true
+  "path": "D:\\Allowed\\example.txt",
+  "destination": "D:\\Allowed\\copy.txt"
+}
+```
+
+## 返回
+
+`source` / `destination`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_move error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_move`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_read.md"]
 [file content begin]
-# Realspace 读取文件
+# Realspace Read
+
+Read a file from the realspace, optionally a byte range.
 
 注册名：`realspace_read`
 
 ## 参数
 
-path: 文件路径；content: inline 内容或写入变量；offset/length: 可选字节区间
-
-## 返回
-
-文本/字节，或写入变量的确认信息
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `read` 为 `true`。
-`read` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The path of the file to read. |
+| `content` | `core.tool_caller.tools.realspace_tools.read.Content | core.tool_caller.tools.realspace_tools.read.VarContent` | 必填 | How to return the content: inline, or into a variable. |
+| `offset` | `int | None` | `null` | Zero-based byte offset for a partial read. |
+| `length` | `int | None` | `null` | Number of bytes to read; null reads to EOF. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "read": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+文件内容；`var_content` 分支返回写入变量的一行确认信息。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_read error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_read`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_read_text.md"]
 [file content begin]
-# Realspace 读取真实文本文件
+# Realspace Read Text
+
+Read a real text file with numbered lines, character offsets and metadata.
 
 注册名：`realspace_read_text`
 
 ## 参数
 
-path、encoding
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The real text file path to read. |
+| `encoding` | string | `utf-8` | Text encoding used to decode the file. |
+
+```json
+{
+  "path": "D:\\Allowed\\example.txt",
+  "encoding": "utf-8"
+}
+```
 
 ## 返回
 
-客户端分行、行号、字符偏移和元数据
+`TextFile` JSON：`content`、`numbered_content`、`lines`、`metadata`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_read_text error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
 
 ## 白名单
 
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，且 `read_text` 为 `true`。
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
 
-文本定位全部在客户端完成：读取全文后在 `str` 上分行/切片/替换，最后整体写回。字符偏移是 0 开始，行列是 1 开始；字符按 Unicode 码点计数，不按字节。
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_read_text`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_rematch.md"]
 [file content begin]
-# Realspace 正则匹配路径
+# Realspace Rematch
+
+Check whether a virtual realspace path matches a regular expression.
 
 注册名：`realspace_rematch`
 
 ## 参数
 
-path: 路径；pattern: 正则
-
-## 返回
-
-bool
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `rematch` 为 `true`。
-`rematch` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The virtual path to match. |
+| `pattern` | string | 必填 | Python regular expression; re.match is used from the start of the path. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "rematch": true
+  "path": "D:\\Allowed\\example.txt",
+  "pattern": "old"
+}
+```
+
+## 返回
+
+布尔值。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_rematch error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_rematch`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_sandbox_shell.md"]
+[file content begin]
+# Sandbox Shell
+
+按 `realspace.whitelist[path_key].shell_level` 执行受沙箱限制的 Shell 命令。
+
+注册名：`sandbox_shell`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path_key` | string | 必填 | `realspace.whitelist` 的路径 key，选择路径和 `shell_level` |
+| `command` | string | 必填 | 交给系统 Shell 执行的命令 |
+| `cwd` | string \| null | `null` | 工作目录；相对路径从该条目的 `path` 解析 |
+| `timeout` | number \| null | `null` | 单次超时（秒）；null 使用 30 秒 |
+| `encoding` | string | `utf-8` | 解码 stdout/stderr 的编码，例如 `gbk`、`cp936` |
+
+```json
+{
+  "path_key": "agent",
+  "command": "git status --short",
+  "cwd": "project",
+  "timeout": 30,
+  "encoding": "gbk"
+}
+```
+
+## shell_level
+
+`shell_level` 是每个路径条目自己的字段：
+
+| 值 | 行为 |
+| --- | --- |
+| `off` | 禁止该路径启动 Shell |
+| `read_only` | 读、执行可用；写入/删除由内核沙箱拒绝 |
+| `path_write` | 只允许写 `cwd` 和私有 temp；其他路径拒绝 |
+| `full_access` | 不启用沙箱，正常权限执行 |
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "./AgentWorkspace",
+            "read": true,
+            "write": true,
+            "shell_level": "path_write"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+`path_key` 必须存在；`cwd` 必须是该条目 `path` 的根目录或子目录。
+
+`realspace.dir_auto_sandbox`（默认 `true`）会在启动沙箱 Shell 前执行路径准备：Windows 把主路径降为 Low integrity；Linux/macOS 没有 integrity level，由 bwrap / Seatbelt 的 path grant 完成等价操作。准备在后台线程执行并记录英文日志。关闭它时由外部提前准备好路径权限。
+
+## 返回
+
+```json
+{
+  "command": "git status --short",
+  "cwd": "D:\\AgentWorkspace\\project",
+  "mode": "path_write",
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "",
+  "denied": false,
+  "backend": "windows-acl",
+  "encoding": "gbk"
+}
+```
+
+被沙箱拒绝时通常是非 0 退出码，且 `denied` 为 `true`；stderr 保留系统返回的 `Access is denied` 等信息。
+
+## 错误
+
+- `path_key` 不存在；
+- 该条目的 `shell_level` 为 `off`；
+- `cwd` 不在该条目的 `path` 下；
+- 沙箱模式没有可用后端；
+- 超时。
+
+沙箱不可用时会直接返回 `SANDBOX_UNAVAILABLE`，不会降级到 `full_access`。
+
+## 平台
+
+- Windows：ACL restricted token；
+- Linux：bwrap；
+- macOS：Seatbelt；
+- 其他平台：拒绝。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `sandbox_shell`，并且目标 `realspace.whitelist[id]` 存在。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_touch.md"]
 [file content begin]
-# Realspace 创建空文件或刷新 mtime
+# Realspace Touch
+
+Create an empty realspace file when missing, or refresh its timestamp.
 
 注册名：`realspace_touch`
 
 ## 参数
 
-path: 文件路径
-
-## 返回
-
-当前文件大小
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `touch` 为 `true`。
-`touch` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The file path to create or touch. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "touch": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+当前文件大小；新建时为 `0`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_touch error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_touch`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_tree.md"]
 [file content begin]
-# Realspace 返回嵌套树
+# Realspace Tree
+
+Return the nested node tree below a realspace path.
 
 注册名：`realspace_tree`
 
 ## 参数
 
-path: 文件或目录路径；max_depth: -1 表示无限
-
-## 返回
-
-path / type / size 或 children
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `tree` 为 `true`。
-`tree` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The realspace path to walk (an empty string walks the root). |
+| `max_depth` | integer | `-1` | Maximum depth of the returned tree; -1 means unlimited. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "tree": true
+  "path": "D:\\Allowed\\example.txt",
+  "max_depth": -1
+}
+```
+
+## 返回
+
+嵌套的 `path` / `type` / `size` 或 `children`。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_tree error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `read` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": true,
+            "write": false
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_tree`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_truncate.md"]
 [file content begin]
-# Realspace 调整文件大小
+# Realspace Truncate
+
+Truncate or zero-extend a realspace file to an exact byte size.
 
 注册名：`realspace_truncate`
 
 ## 参数
 
-path: 文件路径；size: 目标字节数
-
-## 返回
-
-最终大小
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `truncate` 为 `true`。
-`truncate` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The file path to resize. |
+| `size` | integer | 必填 | The target size in bytes. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "truncate": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+调整后的文件大小。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_truncate error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_truncate`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_upload_to_workspace.md"]
+[file content begin]
+# Realspace Upload To Workspace
+
+从真实路径读取文件字节，上传到 workspace 虚拟路径；源文件不移动、不修改。
+
+注册名：`realspace_upload_to_workspace`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 真实源文件路径，必须位于 realspace whitelist 的读取范围内 |
+| `workspace_path` | string \| null | `null` | 目标 workspace 路径；null 使用源文件名 |
+
+```json
+{
+  "path": "D:\\Allowed\\data.bin",
+  "workspace_path": "docs/data.bin"
+}
+```
+
+## 返回
+
+```json
+{
+  "source": "D:\\Allowed\\data.bin",
+  "destination": "docs/data.bin",
+  "size": 12345
+}
+```
+
+## 白名单
+
+真实路径需要 `realspace.whitelist` 中某个条目的 `path` 覆盖，并且该条目的 `read` 为 `true`；workspace 写入走 Data Server。
+
+## 错误
+
+- 真实路径不在白名单内；
+- 源路径是目录或不存在；
+- workspace 目标路径非法；
+- Data Server 不可用。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_upload_to_workspace`；`data_server.base_url` 指向运行中的 Data Server。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
 [file: "./server-docs/docs/tool_calls/built-in/realspace/realspace_write.md"]
 [file content begin]
-# Realspace 写入文件
+# Realspace Write
+
+Write text to a realspace file, creating it if missing. Returns the number of bytes written.
 
 注册名：`realspace_write`
 
 ## 参数
 
-path: 文件路径；content: 文本内容或变量内容
-
-## 返回
-
-写入的字节数
-
-## 白名单
-
-需要 `writelist` 中某个条目的 `path` 覆盖目标路径，并且该条目的 `write` 为 `true`。
-`write` 是去掉 `realspace_` 前缀后的工具名；`copy` 在 Python 字段中写作 `copy_`，配置里仍是 `copy`。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | The path of the file to write. |
+| `content` | `core.tool_caller.tools.realspace_tools.write.Content | core.tool_caller.tools.realspace_tools.write.VarContent` | 必填 | The content to write to the file. |
 
 ```json
 {
-  "realspace": {
-    "writelist": [
-      {
-        "path": "D:\\Allowed",
-        "write": true
+  "path": "D:\\Allowed\\example.txt"
+}
+```
+
+## 返回
+
+写入的字节数。
+
+## 错误
+
+失败时工具会返回文本：
+
+```text
+Tool realspace_write error: ...
+```
+
+常见原因包括路径不在白名单、路径为空、目标不存在、目标已存在、区间非法，或本地文件系统拒绝访问。
+
+## 白名单
+
+白名单位于 `tool_calls.tools_configs.realspace.whitelist`，键是白名单索引，Shell 沙箱也会用这个键选根路径。需要该条目的 `write` 为 `true`。
+
+```json
+{
+  "tool_calls": {
+    "tools_configs": {
+      "realspace": {
+        "whitelist": {
+          "agent": {
+            "path": "D:\\Allowed",
+            "read": false,
+            "write": true
+          }
+        }
       }
-    ]
+    }
   }
 }
 ```
+
+## 前置条件
+
+
+`configs/project_configs/config.json` 中的 `tool_calls.registed` 包含 `realspace_write`；`tool_calls.tools_configs.realspace.whitelist` 中至少有一个条目覆盖目标路径。详见
+[Tool Calls 索引](../../index.md)。
 
 [file content end]
 
@@ -15311,6 +16512,58 @@ Variable 'reply' does not exist.
 
 ```text
 6
+```
+
+## 错误
+
+以下情况会返回文本：
+
+```text
+Tool workspace_append error: ...
+```
+
+- 目标是目录；
+- 父路径是文件；
+- `data` 不是合法 Base64；
+- Data Server 无法连接或请求超时。
+
+## 前置条件
+
+`configs/project_configs/config.json` 中的 `data_server.base_url` 指向运行中的 Data Server，
+并且 `tool_calls.registed` 包含 `workspace_append`。详见
+[Tool Calls 索引](../../index.md)。
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_append_text.md"]
+[file content begin]
+# Workspace Append Text
+
+向 Data Server 虚拟工作区文件追加文本；文件不存在时自动创建。
+
+注册名：`workspace_append`
+
+## 参数
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 目标文件路径 |
+| `data` | string | 必填 | 要追加的文本 |
+| `encoding` | string | `utf-8` | 文件编码 |
+
+```json
+{
+  "path": "logs/app.log",
+  "data": "This is a test log."
+}
+```
+
+## 返回
+
+追加后的文件大小（字节），作为十进制文本返回：
+
+```text
+19
 ```
 
 ## 错误
@@ -16757,40 +18010,43 @@ Tool workspace_write error: ...
 49. [Realspace Read](./built-in/realspace/realspace_read.md)
 50. [Realspace Write](./built-in/realspace/realspace_write.md)
 51. [Realspace Append](./built-in/realspace/realspace_append.md)
-52. [Realspace Truncate](./built-in/realspace/realspace_truncate.md)
-53. [Realspace Touch](./built-in/realspace/realspace_touch.md)
-54. [Realspace Edit](./built-in/realspace/realspace_edit.md)
-55. [Realspace Delete](./built-in/realspace/realspace_delete.md)
-56. [Realspace Exists](./built-in/realspace/realspace_exists.md)
-57. [Realspace Is File](./built-in/realspace/realspace_is_file.md)
-58. [Realspace Is Dir](./built-in/realspace/realspace_is_dir.md)
-59. [Realspace Glob](./built-in/realspace/realspace_glob.md)
-60. [Realspace Rematch](./built-in/realspace/realspace_rematch.md)
-61. [Realspace List](./built-in/realspace/realspace_list.md)
-62. [Realspace Info](./built-in/realspace/realspace_info.md)
-63. [Realspace Mkdir](./built-in/realspace/realspace_mkdir.md)
-64. [Realspace Move](./built-in/realspace/realspace_move.md)
-65. [Realspace Copy](./built-in/realspace/realspace_copy.md)
-66. [Realspace Get Url](./built-in/realspace/realspace_get_url.md)
-67. [Realspace Hash](./built-in/realspace/realspace_hash.md)
-68. [Realspace Du](./built-in/realspace/realspace_du.md)
-69. [Realspace Tree](./built-in/realspace/realspace_tree.md)
-70. [Realspace Copy Range](./built-in/realspace/realspace_copy_range.md)
-71. [Realspace Get Writelist](./built-in/realspace/realspace_get_writelist.md)
-72. [Realspace Read Text](./built-in/realspace/realspace_read_text.md)
-73. [Realspace Edit Text](./built-in/realspace/realspace_edit_text.md)
-74. [Realspace Edit Text By Char](./built-in/realspace/realspace_edit_text_by_char.md)
-75. [Realspace Edit Text By Line](./built-in/realspace/realspace_edit_text_by_line.md)
-76. [Realspace Edit Text Regex](./built-in/realspace/realspace_edit_text_regex.md)
-77. [Deepseek Search](./built-in/deepseek/deepseek_search.md)
-78. [Deepseek Fetch](./built-in/deepseek/deepseek_fetch.md)
-79. [Variable List](./built-in/variables/variable_list.md)
-80. [Variable Exists](./built-in/variables/variable_exists.md)
-81. [Get Variable](./built-in/variables/get_variable.md)
-82. [Set Variable](./built-in/variables/set_variable.md)
-83. [Remove Variable](./built-in/variables/remove_variable.md)
-84. [Load Variable](./built-in/variables/load_variable.md)
-85. [Dump Variable](./built-in/variables/dump_variable.md)
+52. [Realspace Append Text](./built-in/realspace/realspace_append_text.md)
+53. [Realspace Truncate](./built-in/realspace/realspace_truncate.md)
+54. [Realspace Touch](./built-in/realspace/realspace_touch.md)
+55. [Realspace Edit](./built-in/realspace/realspace_edit.md)
+56. [Realspace Delete](./built-in/realspace/realspace_delete.md)
+57. [Realspace Exists](./built-in/realspace/realspace_exists.md)
+58. [Realspace Is File](./built-in/realspace/realspace_is_file.md)
+59. [Realspace Is Dir](./built-in/realspace/realspace_is_dir.md)
+60. [Realspace Glob](./built-in/realspace/realspace_glob.md)
+61. [Realspace Rematch](./built-in/realspace/realspace_rematch.md)
+62. [Realspace List](./built-in/realspace/realspace_list.md)
+63. [Realspace Info](./built-in/realspace/realspace_info.md)
+64. [Realspace Mkdir](./built-in/realspace/realspace_mkdir.md)
+65. [Realspace Move](./built-in/realspace/realspace_move.md)
+66. [Realspace Copy](./built-in/realspace/realspace_copy.md)
+67. [Realspace Get Url](./built-in/realspace/realspace_get_url.md)
+68. [Realspace Hash](./built-in/realspace/realspace_hash.md)
+69. [Realspace Du](./built-in/realspace/realspace_du.md)
+70. [Realspace Tree](./built-in/realspace/realspace_tree.md)
+71. [Realspace Copy Range](./built-in/realspace/realspace_copy_range.md)
+72. [Realspace Upload To Workspace](./built-in/realspace/realspace_upload_to_workspace.md)
+73. [Realspace Get Whitelist](./built-in/realspace/realspace_get_whitelist.md)
+74. [Realspace Sandbox Shell](./built-in/realspace/realspace_sandbox_shell.md)
+75. [Realspace Read Text](./built-in/realspace/realspace_read_text.md)
+76. [Realspace Edit Text](./built-in/realspace/realspace_edit_text.md)
+77. [Realspace Edit Text By Char](./built-in/realspace/realspace_edit_text_by_char.md)
+78. [Realspace Edit Text By Line](./built-in/realspace/realspace_edit_text_by_line.md)
+79. [Realspace Edit Text Regex](./built-in/realspace/realspace_edit_text_regex.md)
+80. [Deepseek Search](./built-in/deepseek/deepseek_search.md)
+81. [Deepseek Fetch](./built-in/deepseek/deepseek_fetch.md)
+82. [Variable List](./built-in/variables/variable_list.md)
+83. [Variable Exists](./built-in/variables/variable_exists.md)
+84. [Get Variable](./built-in/variables/get_variable.md)
+85. [Set Variable](./built-in/variables/set_variable.md)
+86. [Remove Variable](./built-in/variables/remove_variable.md)
+87. [Load Variable](./built-in/variables/load_variable.md)
+88. [Dump Variable](./built-in/variables/dump_variable.md)
 
 > Workspace 系列工具通过 Data Server 访问虚拟工作区。使用前需要：
 > 在 `configs/project_configs/config.json` 里把 `data_server.base_url` 指向运行中的
@@ -17041,7 +18297,6 @@ PS: 由于OneBot客户端通常为内网服务，所以默认情况下所有服�
 | `reference`                | `ref`    | `Reference`               | `CHAT`      | 4.1.2.0        | 引用上下文                     | @群成员并输入自然语言                      | 引用其他用户的上下文进行生成，并将结果保存到自己的聊天记录中 |
 | `raw`                      | `raw`    | `Raw`                     | `CHAT`      | 4.2.5.1        | 发送消息且不包含任何元数据      | 自然语言输入                               | 发送消息且不包含任何元数据 |
 | `noSaveChat`               | `nsc`    | `NoSaveChat`              | `CHAT`      | 4.2.6.6        | 不保存的聊天对话               | 无                                        | 聊天后不保存最新聊天记录 |
-| `summarizeAndContract`     | `sac`    | `SummarizeAndContract`    | `CHAT`      | 4.3.7.6        | 摘要并压缩                     | 自定义提示词，可以为空                     | 摘要并压缩对话，并自动删除多余的历史记录 |
 | `noReason`                 | `nr`     | `NoReason`                | `CHAT`      | 4.3.15.0       | 不使用 Thinking 进行对话       | 自然语言输入                               | 关闭 `thinking` 参数以阻止进入 Thinking 模式 |
 | `generateCandidateAnswer`  | `gca`    | `GenerateCandidateAnswer` | `CHAT`      | 4.3.18.0       | 生成候选答案                   | 无                                        | 生成候选答案（生成内容不保存） |
 | `generateCandidateReason`  | `gcr`    | `GenerateCandidateReason` | `CHAT`      | 4.3.23.1       | 生成候选推理                   | 无                                        | 生成候选回答并开启推理（生成内容不保存） |
@@ -17080,7 +18335,7 @@ Client Config 命令的作用域是 用户
 | `sleep`                    | `s`      | `Sleep`                   | 4.8.0.0        | 休眠                          | 休眠时间（秒）                              | 休眠时间必须为一个有效数字且大于 0 |
 | `serial`                   | `ser`    | `Serial`                  | 4.8.0.0        | 串行执行命令                   | 每行一个命令，可嵌套                        | 每行一个命令，串行执行，支持转义字符与变量表达式 |
 | `parallel`                 | `par`    | `Parallel`                | 4.8.0.0        | 并行执行命令                   | 每行一个命令，可嵌套                        | 每行一个命令，并行执行，支持转义字符与变量表达式（注意：提交 Task 是串行的，任务调度在 Async 体系下，所以并不存在真正意义上同一时间内的并行调度） |
-| `waitCall`                 | `wc`     | `WaitCall`                | 4.8.0.0        | 等待用户输入消息后执行          | 格式为: 命令 参数                          | 等待一条当前会话的消息，并执行指定的命令 |
+| `waitCall`                 | `wc`     | `WaitCall`                | 4.8.0.0        | 等待用户输入消息后执行          | 格式为: 条数(可选) 命令 参数                | 等待 N 条当前会话的消息，并执行指定的命令 |
 | `loop`                     | `l`      | `Loop`                    | 4.8.0.0        | 循环执行命令                   | 格式为: 循环次数 命令 参数                  | 循环次数不填时，重复执行直到命令返回 0 值结束，当循环次数前面添加 `*` 时，循环直到命令返回 0 值或到达最大次数时结束 |
 | `messageWithdrawn`         | `mw`     | `MessageWithdrawn`        | 4.8.0.0        | 撤回机器人消息                 | 引用一个该机器人的消息                      | 撤回机器人发送的消息 |
 | `cancel`                   | `cl`     | `Cancel`                  | 4.8.3.2        | 取消一个命令                   | 任务 ID                                   | 取消一个命令 |
@@ -17092,7 +18347,7 @@ Client Config 命令的作用域是 用户
 | `silence`                  | `sil`    | `Silence`                 | 4.9.2.1        | 静默执行任务                   | 格式为: 命令 参数                          | 静默执行任务，不输出内容 |
 | `timeout`                  | `t`      | `Timeout`                 | 4.9.2.1        | 设置任务超时时间               | 格式为: 时间(秒): 命令 参数                 | 设置任务超时时间，超时后任务在后台继续运行 |
 | `timeoutAndCancel`         | `tac`    | `TimeoutAndCancel`        | 4.9.2.1        | 设置任务超时时间并在超时后取消  | 格式为: 时间(秒): 命令 参数                 | 设置任务超时时间，超时后自动取消任务 |
-| `remoteWaitCall`           | `rwc`    | `RemoteWaitCall`          | 4.9.2.1        | 远程等待调用                   | 格式为: Namespace 命令 参数                | 跨群或私聊等待一条消息，等待目标 Namespace 提供消息后执行命令，**需要 super_permissions** |
+| `remoteWaitCall`           | `rwc`    | `RemoteWaitCall`          | 4.9.2.1        | 远程等待调用                   | 格式为: Namespace 条数(可选) 命令 参数      | 跨群或私聊等待 N 条消息，等待目标 Namespace 提供消息后执行命令，**需要 super_permissions** |
 | `equal`                    | `eq`     | `Equal`                   | 4.9.2.1        | 等于判断                       | 每行一个消息，可以添加标签                  | 所有消息在去掉收尾空格后都相等时，顺序执行 `true:` 标签，否则执行 `false:` 标签；标签必须独占一行，且允许不填，则表示空内容 |
 | `flipResult`               | `fr`     | `FlipResult`              | 4.9.3.0        | 反转结果                       | 格式为：命令 参数                          | 当命令执行结果为 0 时返回 1，否则返回 0 |
 | `terminate`                | `ter`    | `Terminate`               | 4.9.3.0        | 终止任务                       | 无                                        | 终止当前任务以及所在父级的整条任务树 |
@@ -17107,6 +18362,7 @@ Client Config 命令的作用域是 用户
 | `heatLoad`                 | `hl`     | `HeatLoad`                | 4.10.10.2      | 热加载                         | 模块名                                     | 热加载模块 |
 | `heatUnload`               | `hu`     | `HeatUnload`              | 4.10.10.2      | 热卸载                         | 模块名                                     | 热卸载模块（只会删除注册表，不会从 Python 解释器的缓存中删除模块） |
 | `heatReg`                  | `hr`     | `HeatReg`                 | 4.10.10.2      | 热注册                         | 类路径                                     | 传入类的路径，在运行时注册该命令 |
+| `repeat`                   | `rpt`    | `Repeat`                  | 4.10.10.2      | 重复判断                       | 每行一个消息，可以添加标签                   | 所有消息在去掉收尾空格后存在重复时，顺序执行 `true:` 标签，否则执行 `false:` 标签；标签必须独占一行，且允许不填，则表示空内容 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/echo.md"]
@@ -17123,6 +18379,7 @@ Client Config 命令的作用域是 用户
 | `remoteEcho`               | `recho`  | `RemoteEcho`              | 4.9.1.0        | 远程 Echo                     | (group|private):id 要重复消息内容           | 与 echo 相同，但可以指定发送目标，**需要 super_permissions** |
 | `remoteNoPromptEcho`       | `rnpecho`| `RemoteNoPromptEcho`      | 4.9.1.0        | 远程无额外反应的 Echo          | (group|private):id 任何内容                | 与 npecho 相同，但可以指定发送目标，**需要 super_permissions** |
 | `removeReply`              | `rr`     | `RemoveReply`             | 4.9.1.0        | 移除回复消息                   | 消息内容                                   | 移除传入消息内容的回复消息 |
+| `repeatLastMsg`            | `rlm`    | `RepeatLastMsg`           | 4.10.13.0      | 重复上一条消息                 | 无                                         | 执行后，获取上一条消息并重复它 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/fim.md"]
@@ -17190,6 +18447,7 @@ Client Config 命令的作用域是 用户
 | `generatePrompt`           | `genp`   | `GeneratePrompt`          | `MIXED`     | 4.3.7.5        | 生成提示词                     | 角色描述                                   | 生成提示词，并自动保存到用户提示词数据中 |
 | `rewrite`                  | `rew`    | `Rewrite`                 | `MIXED`     | 4.6.6.2        | 重写                          | 自然语言文本                               | 撤回上一条并使用当前内容修改重新发送 |
 | `regenerate`               | `reg`    | `Regenerate`              | `MIXED`     | 4.6.6.2        | 重新生成                       | 无                                        | 撤回上条并使用当前内容重新生成 |
+| `summarizeAndContract`     | `sac`    | `SummarizeAndContract`    | `MEXID`     | 4.3.7.6        | 摘要并压缩                     | 新的分支名称                               | 摘要并压缩对话，并自动删除多余的历史记录 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/model.md"]
