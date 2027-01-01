@@ -10,7 +10,7 @@
 
 ## Version
 
-Adapted Repeater v4.10.14.0
+Adapted Repeater v4.12.0.1
 Last Update Time: {{ now.strftime("%Y-%m-%d %H:%M:%S") }}
 
 ---
