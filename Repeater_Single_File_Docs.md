@@ -47,8 +47,8 @@ Repeater 系统太复杂了，我认为你大概率没有耐心去深度探索�
 
 ## Version
 
-Adapted Repeater v4.10.14.0
-Last Update Time: 2026-11-07 13:11:08
+Adapted Repeater v4.12.0.1
+Last Update Time: 2027-01-01 14:22:30
 
 ---
 
@@ -1087,6 +1087,12 @@ Repeater 使用了 Markdown 语法进行文本渲染
             - variable_list.md
           - wait_task.md
           - workspace
+            - sqlite
+              - sqlite_close.md
+              - sqlite_create.md
+              - sqlite_execute.md
+              - sqlite_list.md
+              - sqlite_open.md
             - workspace_append.md
             - workspace_append_text.md
             - workspace_copy.md
@@ -7094,7 +7100,7 @@ PS: 由于项目对于个人来说过大
 
 **- Only Chat, Focus Chat. -**
 
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue.svg?logo=python)](https://www.python.org/downloads/) [![License: MIT](https://img.shields.io/badge/License-MIT-63b9ff.svg)](https://opensource.org/licenses/MIT) [![Model Protocol](https://img.shields.io/badge/Model%20Protocol-OpenAI%20Completions%20API-brightgreen.svg)](https://platform.openai.com/docs/overview)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue.svg?logo=python)](https://www.python.org/downloads/) [![License: MIT](https://img.shields.io/badge/License-MIT-63b9ff.svg)](https://opensource.org/licenses/MIT) [![Model Protocol](https://img.shields.io/badge/Model%20Protocol-OpenAI%Like%20API-brightgreen.svg)](https://platform.openai.com/docs/overview)
 
 </div>
 
@@ -7145,39 +7151,52 @@ PS: 由于项目对于个人来说过大
 > Repeater 使用了 Python3.11 的一些新特性
 > 请在部署时确保你的 Python 版本符合要求
 
-### 自动安装
+### Poetry
 
-1. 将项目克隆到本地
-2. 进入项目目录
-5. 运行 `run.py` 启动器 (该项目的详情请查看 [Sloves_Starter](https://github.com/qeggs-dev/Sloves_Starter))
+本项目使用 [`poetry`](https://python-poetry.org) 作为依赖管理工具
+请确保你已经安装了 [`poetry`](https://python-poetry.org)
+如果未安装请执行以下命令
 
-### 手动安装
+``` bash
+pipx install poetry
+```
 
-1. 将项目克隆到本地
-2. 进入项目目录
-3. 执行 `python3 -m venv .venv` 创建虚拟环境
-4. 执行 `.venv/bin/activate` 激活虚拟环境 (Windows下则是 `.venv\Scripts\activate` )
-5. 执行 `pip install -r requirements.txt` 安装依赖
-6. 执行 `python3 run_repeater.py` 启动服务
+> 注：[`pipx`](https://pipx.pypa.io/stable/) 是一个专门用于命令行工具的 `pip` 包管理工具
+> 其特点是隔离运行环境，每个工具都有其独立的运行环境
+> 安装不会影响其他工具，卸载也不会留下痕迹
+> 安装命令（全局环境）：
+> ``` bash
+> pip install pipx
+> ```
 
-PS: `run.py` 启动器会在完成所有操作后启动主程序，而这只需要你保证你的配置正确
+### 安装
 
-并且每一次你都可以通过启动器来启动程序
+``` bash
+git clone https://github.com/repeater-bot/repeater-ai-chatbot.git
+cd repeater-ai-chatbot
+poetry install
+python run.py
+```
+
+PS: `run.py` 虽然也有依赖管理功能，但我们此处主要使用其守护进程的功能
+
+如果配置 `restart` 为 `true`
+通过 Ctrl + C 退出内部程序之后，`run.py` 会询问是否重新启动
 
 ---
 
 ## 跨平台
 
 本项目并未在项目中加入平台强相关逻辑
-经过测试，Repeater可以在 Windows、Linux 上正常运行
+经过测试，Repeater 可以在 Windows、Linux 上正常运行
 启动器也根据平台特性做了适配
-暂未测试过 MacOS (因为没钱买Mac)
+暂未测试过 MacOS ( ~~找理由买 Mac 中~~ )
 
 ---
 
 ## 详细文档
 
-[从这里开始使用 Repeater!](./docs/index.md)
+[从这里开始了解 Repeater!](./docs/index.md)
 
 ---
 
@@ -7196,7 +7215,7 @@ Repeater 的功能拓展主要靠编写对应领域的 Client
 > 设计理念上，Repeater 希望用户能完全掌握自己的数据 (别把锅甩运营头上)
 > Repeater 并不主动的把目标放在拟人化上，工具的行为越清晰，用户越能对工具放心
 > 它希望在有人与它进行交流时，能时刻想起自己可以对自己才是有控制权的那方
-> (我才不会告诉你是因为我不会写拟人化才走的这条路呢)
+> ~~(我才不会告诉你是因为我不会写拟人化才走的这条路呢)~~
 
 ---
 
@@ -7668,6 +7687,7 @@ $$H(s) = -\sum_{i=1}^{k} p_i \log_2 p_i$$
       - `message` (str | null): 用户发送的消息，允许为空，但这时模型的行为可能是未定义的
       - `task_id` (str | null): 任务 ID，如果客户端需要管理任务，可以由客户端生成，否则服务端自行生成
       - `context_branch_id` (str | null): 上下文分支 ID，如果客户端需要指定上下文分支，可以由客户端生成，否则服务端自行生成，不同上下文分支之间是独立且可并行的
+      - `prompt_branch_id` (str | null): 提示词分支 ID，如果客户端需要指定提示词分支，可以由客户端生成，否则服务端自行生成
       - `suffix` (str | null): 消息后缀，需要保证 `fim_mode` = `true` 才可使用，允许为空
       - `echo` (bool): 是否回显用户消息，默认为 True，需要 `fim_mode` = `true` 才可使用
       - `fim_mode` (bool): 是否使用 FIM 模式，默认为 False
@@ -7724,9 +7744,12 @@ $$H(s) = -\sum_{i=1}^{k} p_i \log_2 p_i$$
         - `finish_reason_cause` (str): 模型结束生成的原因，该字段为可读版本，由程序自动生成
         - `request_log` (RequestLogObject): [Request Log Object](../../request_log/request_log_object.md)
         - `request_statistics` (str): 请求统计信息，由程序自动生成
+        - `branch_id` (str): 分支ID，用于标识当前请求使用的分支
+        - `compact_new_branch` (str): 当这个字段存在且不为空时
         - `status` (int): 状态码，这里和http状态码一致，只是为了报告而写，通常应该优先选择检查 http 报告的状态码而不是这个字段
       - `JSON STREAM`:
         - *\*每一行*
+          - `branch_id` (str): 当前 Chunk 会保存到的分支 ID
           - **Delta**:
             - `id` (str): 请求ID
             - `reasoning_content` (str): CoT回复内容，即使模型没有返回CoT它仍然存在，注意判断逻辑应为非null和非空字符串
@@ -8873,10 +8896,7 @@ Repeater 提供了如下对接 Nexus 的接口：
   - `Prepareing`
     - `Checking Blacklist`
     - `Getting Config`
-    - `Processing Cross User Data Access`
     - `Getting model`
-    - `Mapping user name`
-    - `Getting template parser`
     - `Processing context`
       - `Getting history context`
       - `Role mapping`
@@ -8911,10 +8931,7 @@ Repeater 提供了如下对接 Nexus 的接口：
 - `Tasking`
   - `Prepareing`
     - `Checking Blacklist`
-    - `Processing Cross User Data Access`
     - `Getting model`
-    - `Mapping user name`
-    - `Getting template parser`
     - `Processing context`
       - `Getting history context`
       - `Role mapping`
@@ -12800,7 +12817,7 @@ LICENSES/
 | Nexus                  | `1.0.0.0`  | 数据共享服务 | [Github](https://github.com/repeater-bot/repeater-nexus) |
 | Render Server          | `1.0.0`    | 渲染服务     | [Github](https://github.com/repeater-bot/repeater-render-server) |
 | Watermark Server       | `0.1.0`    | 水印服务     | [Github](https://github.com/repeater-bot/watermark_server) |
-| Data Server            | `1.2.0`    | 数据服务     | [Github](https://github.com/repeater-bot/data_server) |
+| Data Server            | `1.3.0`    | 数据服务     | [Github](https://github.com/repeater-bot/data_server) |
 [file content end]
 
 [file: "./server-docs/docs/template_engine/functions/age.md"]
@@ -13516,7 +13533,7 @@ f"Hello {args.name}, your data is {args.data}"
   "args": null, // Optionally, the message data will be overwritten when args is present.
   "message_id": 0, // Message ID, which identifies the ID of the current message.
   "timeout": 2400, // Timeout for the request.
-  "output": true // Output the execution results synchronously to the real environment. (If False, it executes silently.)
+  "silent_execution": false // Controls whether a message is actually sent. When this parameter is true, the result of the command is returned to the tool, not sent.
 }
 ```
 
@@ -16484,6 +16501,150 @@ Variable 'reply' does not exist.
 
 [file content end]
 
+[file: "./server-docs/docs/tool_calls/built-in/workspace/sqlite/sqlite_close.md"]
+[file content begin]
+# Workspace SQLite Close
+
+关闭 DataServer 上的 SQLite 数据库并释放访问 ID。
+
+注册名：`workspace_sqlite_close`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `sqlite_id` | string | 必填 | 要关闭的访问 ID |
+
+```json
+{"sqlite_id": "64d6f2808edb44849c9ed34f2113b66e"}
+```
+
+返回：
+
+```json
+{
+  "id": "64d6f2808edb44849c9ed34f2113b66e",
+  "closed": true
+}
+```
+
+ID 不存在或已关闭返回 404。
+
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/sqlite/sqlite_create.md"]
+[file content begin]
+# Workspace SQLite Create
+
+在 DataServer 上新建 SQLite 数据库，并返回访问 ID。
+
+注册名：`workspace_sqlite_create`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 新数据库文件路径 |
+
+```json
+{"path": "databases/app.db"}
+```
+
+返回：
+
+```json
+{
+  "id": "64d6f2808edb44849c9ed34f2113b66e",
+  "path": "databases/app.db"
+}
+```
+
+文件已存在返回 409；父目录不存在返回 400。
+
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/sqlite/sqlite_execute.md"]
+[file content begin]
+# Workspace SQLite Execute
+
+使用访问 ID 在 DataServer 上执行一条 SQL。
+
+注册名：`workspace_sqlite_execute`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `sqlite_id` | string | 必填 | `workspace_sqlite_create` / `workspace_sqlite_open` 返回的 ID |
+| `sql` | string | 必填 | 单条 SQL |
+| `params` | array \| object \| null | `null` | 位置参数或命名参数 |
+
+```json
+{
+  "sqlite_id": "64d6f2808edb44849c9ed34f2113b66e",
+  "sql": "INSERT INTO items (name) VALUES (?)",
+  "params": ["alpha"]
+}
+```
+
+返回 `columns`、`rows`、`rowcount`、`lastrowid`；BLOB 以 `{"$base64": "..."}` 返回。
+
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/sqlite/sqlite_list.md"]
+[file content begin]
+# Workspace SQLite List
+
+列出 DataServer 上所有已打开的 SQLite 数据库。
+
+注册名：`workspace_sqlite_list`
+
+无参数。
+
+返回：
+
+```json
+[
+  {
+    "id": "40bed5400a44493c84acd5189941d471",
+    "path": "databases/app.db",
+    "opened_at": "2026-11-13T00:10:00.123456+00:00"
+  }
+]
+```
+
+按 `opened_at` 升序排列；没有打开的数据库时返回空数组。
+
+
+[file content end]
+
+[file: "./server-docs/docs/tool_calls/built-in/workspace/sqlite/sqlite_open.md"]
+[file content begin]
+# Workspace SQLite Open
+
+打开 DataServer 上的已有 SQLite 数据库，并返回访问 ID。
+
+注册名：`workspace_sqlite_open`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `path` | string | 必填 | 已有数据库文件路径 |
+
+```json
+{"path": "databases/app.db"}
+```
+
+返回：
+
+```json
+{
+  "id": "64d6f2808edb44849c9ed34f2113b66e",
+  "path": "databases/app.db"
+}
+```
+
+文件不存在返回 404；不是 SQLite 返回 400。
+
+
+[file content end]
+
 [file: "./server-docs/docs/tool_calls/built-in/workspace/workspace_append.md"]
 [file content begin]
 # Workspace Append
@@ -18033,20 +18194,25 @@ Tool workspace_write error: ...
 72. [Realspace Upload To Workspace](./built-in/realspace/realspace_upload_to_workspace.md)
 73. [Realspace Get Whitelist](./built-in/realspace/realspace_get_whitelist.md)
 74. [Realspace Sandbox Shell](./built-in/realspace/realspace_sandbox_shell.md)
-75. [Realspace Read Text](./built-in/realspace/realspace_read_text.md)
-76. [Realspace Edit Text](./built-in/realspace/realspace_edit_text.md)
-77. [Realspace Edit Text By Char](./built-in/realspace/realspace_edit_text_by_char.md)
-78. [Realspace Edit Text By Line](./built-in/realspace/realspace_edit_text_by_line.md)
-79. [Realspace Edit Text Regex](./built-in/realspace/realspace_edit_text_regex.md)
-80. [Deepseek Search](./built-in/deepseek/deepseek_search.md)
-81. [Deepseek Fetch](./built-in/deepseek/deepseek_fetch.md)
-82. [Variable List](./built-in/variables/variable_list.md)
-83. [Variable Exists](./built-in/variables/variable_exists.md)
-84. [Get Variable](./built-in/variables/get_variable.md)
-85. [Set Variable](./built-in/variables/set_variable.md)
-86. [Remove Variable](./built-in/variables/remove_variable.md)
-87. [Load Variable](./built-in/variables/load_variable.md)
-88. [Dump Variable](./built-in/variables/dump_variable.md)
+75. [Workspace SQLite Create](./built-in/workspace/sqlite/sqlite_create.md)
+76. [Workspace SQLite Open](./built-in/workspace/sqlite/sqlite_open.md)
+77. [Workspace SQLite List](./built-in/workspace/sqlite/sqlite_list.md)
+78. [Workspace SQLite Execute](./built-in/workspace/sqlite/sqlite_execute.md)
+79. [Workspace SQLite Close](./built-in/workspace/sqlite/sqlite_close.md)
+79. [Realspace Read Text](./built-in/realspace/realspace_read_text.md)
+80. [Realspace Edit Text](./built-in/realspace/realspace_edit_text.md)
+81. [Realspace Edit Text By Char](./built-in/realspace/realspace_edit_text_by_char.md)
+82. [Realspace Edit Text By Line](./built-in/realspace/realspace_edit_text_by_line.md)
+83. [Realspace Edit Text Regex](./built-in/realspace/realspace_edit_text_regex.md)
+84. [Deepseek Search](./built-in/deepseek/deepseek_search.md)
+85. [Deepseek Fetch](./built-in/deepseek/deepseek_fetch.md)
+86. [Variable List](./built-in/variables/variable_list.md)
+87. [Variable Exists](./built-in/variables/variable_exists.md)
+88. [Get Variable](./built-in/variables/get_variable.md)
+89. [Set Variable](./built-in/variables/set_variable.md)
+90. [Remove Variable](./built-in/variables/remove_variable.md)
+91. [Load Variable](./built-in/variables/load_variable.md)
+92. [Dump Variable](./built-in/variables/dump_variable.md)
 
 > Workspace 系列工具通过 Data Server 访问虚拟工作区。使用前需要：
 > 在 `configs/project_configs/config.json` 里把 `data_server.base_url` 指向运行中的
@@ -18363,6 +18529,7 @@ Client Config 命令的作用域是 用户
 | `heatUnload`               | `hu`     | `HeatUnload`              | 4.10.10.2      | 热卸载                         | 模块名                                     | 热卸载模块（只会删除注册表，不会从 Python 解释器的缓存中删除模块） |
 | `heatReg`                  | `hr`     | `HeatReg`                 | 4.10.10.2      | 热注册                         | 类路径                                     | 传入类的路径，在运行时注册该命令 |
 | `repeat`                   | `rpt`    | `Repeat`                  | 4.10.10.2      | 重复判断                       | 每行一个消息，可以添加标签                   | 所有消息在去掉收尾空格后存在重复时，顺序执行 `true:` 标签，否则执行 `false:` 标签；标签必须独占一行，且允许不填，则表示空内容 |
+| `merge` | `mrg` | `Merge` | 4.11.0.0 | 合并全部子命令的输出 | 每行一个命令，可嵌套 | 不隐式传递上一条结果；用 `{message:N}` 显式引用倒数第 N 条子命令的输出（`{message}` 是上一条的简写）；最后把所有非空输出用双换行合并成一条消息 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/echo.md"]
@@ -18380,6 +18547,7 @@ Client Config 命令的作用域是 用户
 | `remoteNoPromptEcho`       | `rnpecho`| `RemoteNoPromptEcho`      | 4.9.1.0        | 远程无额外反应的 Echo          | (group|private):id 任何内容                | 与 npecho 相同，但可以指定发送目标，**需要 super_permissions** |
 | `removeReply`              | `rr`     | `RemoveReply`             | 4.9.1.0        | 移除回复消息                   | 消息内容                                   | 移除传入消息内容的回复消息 |
 | `repeatLastMsg`            | `rlm`    | `RepeatLastMsg`           | 4.10.13.0      | 重复上一条消息                 | 无                                         | 执行后，获取上一条消息并重复它 |
+| `forceSend` | `fs` | `ForceSend` | 4.11.0.0 | 强制发送消息 | 要发送的消息内容 | 无参数时等待下一条消息；在管道中覆盖当前发送模式（如 BUFFER/NULL），直接用 API 发送一条自己设置的消息；这条消息也会被 send_hook 收集为这一棒输出 |
 [file content end]
 
 [file: "./client-docs/docs/commands_table/commands/fim.md"]
